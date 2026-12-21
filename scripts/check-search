@@ -3,4 +3,20 @@ set -eu
 here=$(CDPATH= cd "$(dirname "$0")" && pwd)
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
-HOME="$tmp" "$(cat "$here/python-path")" -I "$here/guards.py" "$here/pilot.py"
+"$(cat "$here/python-path")" -I - "$here" "$tmp" <<'PYTHON'
+import datetime,json,os,subprocess,sys,tempfile
+from pathlib import Path
+here=Path(sys.argv[1])
+p=subprocess.run([sys.executable,'-I',here/'guards.py',here/'pilot.py'],
+                 env=dict(os.environ,HOME=sys.argv[2]),stdout=subprocess.PIPE,text=True)
+print(p.stdout,end='')
+report=dict(utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),ok=p.returncode==0,
+            version=next(x for x in (here.parent/'SKILL.md').read_text().splitlines() if x.startswith('# DotPilot ')),
+            passed=[line[5:] for line in p.stdout.splitlines() if line.startswith('PASS ')])
+root=Path.home()/'Library/Application Support/DotPilot'
+root.mkdir(mode=0o700,parents=True,exist_ok=True)
+with tempfile.NamedTemporaryFile(mode='w',dir=root,delete=False) as f:
+    json.dump(report,f)
+os.replace(f.name,root/'offline-checks.json')
+sys.exit(p.returncode)
+PYTHON

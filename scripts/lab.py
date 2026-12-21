@@ -83,8 +83,11 @@ started=time.monotonic()
 try:out=exercise() if op=='live' else go();ok=True
 except Exception as e:out=str(e);ok=False
 event=dict(elapsed_ms=round((time.monotonic()-started)*1000),receipt='LAB-'+uuid.uuid4().hex[:12],time=time.time(),op=op if op.isalpha() else 'unknown',ok=ok)
+if ok and op=='live':
+ obs=out['observation']
+ event.update(event=obs.get('event'),frames=obs.get('frames'),matched=obs.get('matched'),closed=out['closed'])
 if not ok:
- event['reason']=next((reason for reason in ('Stale control','Exact draft mismatch','Explicit send authorization','Duplicate blocked','Focus changed','Existing draft','Delivery unconfirmed','Composer changed','Window changed','Lab recipient','Attempt already recorded') if out.startswith(reason)),'unclassified')
+ event['reason']=next((reason for reason in ('Launch not verified','Stream failed','Capture unavailable','Stale control','Exact draft mismatch','Explicit send authorization','Duplicate blocked','Focus changed','Existing draft','Delivery unconfirmed','Composer changed','Window changed','Lab recipient','Attempt already recorded') if out.startswith(reason)),'unclassified')
 with (base/'events.jsonl').open('a') as fp:print(json.dumps(event),file=fp)
 print(json.dumps(dict(**event,result=out),ensure_ascii=False))
 sys.exit(int(not ok))

@@ -496,20 +496,42 @@ def web_read():
     return json.loads(out.decode().splitlines()[-1])
 
 
+def audio_tool(name):
+    return shutil.which(name,path='/opt/homebrew/bin') or shutil.which(name)
+
 def capabilities():
     folder=Path(driver).parent
     latest=None
+    offline=None
+    try:
+        offline=json.loads((root/'offline-checks.json').read_text())
+    except (OSError,ValueError):
+        pass
+    latest_lab=None
+    events=folder.parent/'lab/events.jsonl'
+    if events.is_file():
+        with events.open() as f:
+            for line in f:
+                try:entry=json.loads(line)
+                except ValueError:continue
+                if isinstance(entry,dict) and entry.get('op')=='live':
+                    latest_lab={k:entry[k] for k in ('time','receipt','ok','reason','matched','frames','event','closed') if k in entry}
+    latest_watch=None
     log=root/'dotpilot-runs.jsonl'
     if log.exists():
         with log.open() as f:
             for line in f:
                 try:r=json.loads(line)
                 except ValueError:continue
+                if r.get('op')=='watch':
+                    latest_watch={k:r.get(k) for k in ('receipt','utc','ok','event','frames')}
                 if r.get('op')=='globalsearch':
                     latest={k:r.get(k) for k in ('receipt','utc','ok','evidence')}
     return dict(installed=next(line for line in (folder.parent/'SKILL.md').read_text().splitlines() if line.startswith('# DotPilot ')),
         helpers={name:os.access(folder/name,os.X_OK) for name in ('driver','navhit25','visual27','sidebar33','media41','live31')},
         web_environment=(root/'web/env/bin/python').is_file(),memory_initialized=(root/'execution-memory/steps.sqlite3').is_file(),
+        offline=offline,latest_lab_live=latest_lab,latest_watch=latest_watch,
+        transcription=dict(ffmpeg=bool(audio_tool('ffmpeg')),whisper=bool(audio_tool('whisper-cli')),model=(root/'small.bin').is_file()),
         latest_search=latest,lab=(folder.parent/'lab/DotPilotSource.app').is_dir())
 
 def search_level(ok,state):
@@ -624,8 +646,8 @@ def transcript(group,name,language='auto'):
     def run(cmd,limit):
         r=subprocess.run(cmd,stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=limit)
         require(r.returncode==0,'Local processing failed. Check audio track and format.')
-    ffmpeg=shutil.which('ffmpeg')
-    whisper=shutil.which('whisper-cli')
+    ffmpeg=audio_tool('ffmpeg')
+    whisper=audio_tool('whisper-cli')
     require(ffmpeg and whisper and (root/'small.bin').is_file(),'Transcription needs ffmpeg, whisper-cli and small.bin')
     with tempfile.TemporaryDirectory(dir=folder) as tmp:
         wav=Path(tmp)/'audio.wav'
@@ -919,7 +941,7 @@ if __name__=='__main__':
         ok=False;result=str(e) if isinstance(e,ValueError) else type(e).__name__
     item=dict(receipt='DP-'+uuid.uuid4().hex[:12],utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),op=op if op in 'webview capabilities capture-test watch batch document info datehint probe apps open list assist look locate navigate dismiss read press search scroll frame windows panes raise shot ocr focus select write target chatrow chatsearch globalsearch archive transcript flow checkdraft draft send key type move mark note box arrow click double right wheel drag'.split() else 'unknown',ok=ok)
     item['elapsed_ms']=round((time.monotonic()-started)*1000)
-    if op=='watch' and ok:item['event']=result.get('event')
+    if op=='watch' and ok:item.update(event=result.get('event'),frames=result.get('frames'))
     if op=='navigate' and ok:item['label_evidence']=result.get('label_evidence','unavailable')
     if op in ('batch','info') and isinstance(result,dict) and 'steps' in result:
         item['steps']=[{k:v for k,v in step.items() if k in ('op','route','verified','reason')} for step in result['steps']]

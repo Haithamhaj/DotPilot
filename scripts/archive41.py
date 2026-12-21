@@ -32,7 +32,17 @@ def main(base,op,group,*args):
    need(sha(staged)==sha(p),'Copy changed')
    os.link(staged,out)
   return dict(copied=True,original_preserved=True)
- if op=='prepare':return dict(inbox=str(inbox))
+ if op=='prepare':
+  if args:
+   need(tuple(args)==('--shortcut',),'Use prepare GROUP [--shortcut]')
+   link=Path.home()/'Desktop'/'DotPilot Archive'
+   need(link.parent.is_dir(),'Desktop unavailable')
+   if not link.is_symlink():
+    need(not link.exists(),'Existing desktop item preserved')
+    link.symlink_to(inbox.parent,target_is_directory=True)
+   need(link.resolve()==inbox.parent.resolve(),'Existing shortcut preserved')
+   return dict(inbox=str(inbox),shortcut=str(link))
+  return dict(inbox=str(inbox))
  def load():
   return json.loads(index.read_text()) if index.exists() else {}
  if op=='scan':

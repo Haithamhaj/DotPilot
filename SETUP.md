@@ -97,8 +97,9 @@ Look for a successful receipt and the expected title. Do not use private URLs or
 **Transcription.** These checks do not install anything. Run them through the intended host:
 
 ```sh
-command -v ffmpeg
-command -v whisper-cli
+"$HOME/.codex/skills/dotpilot/scripts/mac" capabilities
+test -x /opt/homebrew/bin/ffmpeg || command -v ffmpeg
+test -x /opt/homebrew/bin/whisper-cli || command -v whisper-cli
 test -r "$HOME/Library/Application Support/DotPilot/small.bin" && echo "Model file present"
 ```
 

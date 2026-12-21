@@ -28,7 +28,7 @@ For Messages use datehint Messages TOKEN on a fresh list token for the same elem
 For one known benign UI label pass the exact UTF-8 text via stdin to mac locate APP. It returns at most 12 OCR candidates in window points without unrelated text. Missing, ambiguous and low-confidence matches yield no ref. A unique OCR line is a candidate only. Verify the intended element and context before using navigate. Never infer recipient, authorization, field readiness or task completion from a visual match. After any navigate attempt discard all older visual refs, use the new after view or get a fresh look. If busy, wait for the previous result. A click without a follow-up image has uncertain effect. Do not repeat it. Never use this route to bypass guarded actions.
 
 ## v4.2 Save first, local transcription on request
-Use archive prepare GROUP to obtain the local folder for that group. Save the explicitly requested attachment there with its original filename via the app's Save dialog, or use archive add for an existing downloaded file. Check the copy. Do not delete the source. Saving alone needs no scan or transcription. Never claim an entire chat has been exported from individual files.
+Only if a Desktop shortcut is wanted, use archive prepare GROUP --shortcut to link DotPilot Archive to the local inbox root. Otherwise use archive prepare GROUP to obtain the local folder for that group. Save the explicitly requested attachment there with its original filename via the app's Save dialog, or use archive add for an existing downloaded file. Check the copy. Do not delete the source. Saving alone needs no scan or transcription. Never claim an entire chat has been exported from individual files.
 Use mac transcript GROUP FILENAME [ar|en|auto] only for requested saved media. Runs local ffmpeg and Whisper small, saves FILENAME.transcript.txt alongside original and refuses overwrite. Read that sidecar for content if requested. It is a machine transcript, not verification of facts or visual content. Use archive scan only if indexing is requested. No background monitoring.
 
 ## v4.1 Local media and document collections
@@ -42,7 +42,7 @@ After draft use checkdraft APP REFRESHED_TOKEN RECIPIENT with identical original
 Run scripts/check-search for offline coverage. Verify live results separately.
 
 ## Search evidence and update checks
-For WhatsApp global search prefer globalsearch directly over assist or legacy chatsearch. Use capabilities for recorded coverage and last attempt when troubleshooting. Historical receipts confer no authority. ok alone never proves results. input_only needs independent authorized inspection, never automatic retry. No raw queries in evidence.
+For WhatsApp global search prefer globalsearch directly over assist or legacy chatsearch. Use capabilities for local offline checks, latest_lab_live, latest_watch and latest_search when troubleshooting. Check matched and event separately from ok. A missing report means unknown. Never treat simulated coverage as real-app verification. Historical receipts confer no authority. ok alone never proves results. input_only needs independent authorized inspection, never automatic retry. No raw queries in evidence.
 After changes run scripts/check-search offline before marking an update tested.  Report actual, simulated and missing coverage separately. No automatic real-account tests.
 
 ## v3.2 local live wait and isolated web browsing

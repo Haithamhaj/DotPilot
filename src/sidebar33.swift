@@ -16,6 +16,14 @@ func text(_ e:AXUIElement,_ k:String)->String{ attr(e,k) as? String ?? "" }
 func emit(_ x:Any)->Never{print(String(data:try! JSONSerialization.data(withJSONObject:x),encoding:.utf8)!);exit(0)}
 let a=CommandLine.arguments
 if a.count==2 && a[1]=="--self-test" {
+ let id="TokenizedSearchBar_TextView",role="AXStaticText",sub="AXSearchField"
+ guard allowed(id,role,sub,true,true,true,true),
+       !allowed("Composer","AXTextArea","",true,false,true,true),
+       !allowed("SearchChat",role,sub,true,false,true,true),
+       !allowed(id,role,sub,true,false,true,true),
+       !allowed(id,role,sub,false,true,true,true),
+       !allowed(id,role,sub,true,true,true,false),
+       !allowed("",role,"",true,true,true,true) else{exit(1)}
  let q="بحث"
  guard searchMode(q,q,false)=="reuse",searchMode("other",q,false)=="occupied",
        searchMode(nil,q,false)=="unknown",searchMode(nil,q,true)=="fresh",

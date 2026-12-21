@@ -1,6 +1,6 @@
 # DotPilot
 
-**Local Mac controls for a connected ChatGPT dot** · v0.2.2 preview
+**Local Mac controls for a connected ChatGPT dot** · v0.2.3 preview
 Created by **Haitham Hamadneh**, with development assistance from OpenAI Codex.
 
 Ask your dot to open Clock, select Stopwatch and check that Start is visible. DotPilot gives it a local command for each action and a way to inspect the result. The dot plans the steps. This independent project is unaffiliated with OpenAI or Apple.
@@ -43,6 +43,8 @@ Check the screen. A successful command or receipt alone does not prove an outcom
 
 ## Window events and navigation
 
+Live observation uses Apple's ScreenCaptureKit directly. No DeskDive install is required. The agent receives an event summary, not a video feed. For a local test run `~/.codex/skills/dotpilot/scripts/lab live 12`. Check `result.observation.matched` and `closed`. Run `~/.codex/skills/dotpilot/scripts/mac capabilities` for local test summaries, helper availability and transcription prerequisites.
+
 Use `watch APP change 10` to wait up to ten seconds for a visual change in one foreground window. The text mode takes a label on stdin. Stop with Escape or the visible Stop button. This returns one event without audio or saved video. The optional final label on `navigate` checks whether a distinct label appeared after the click. Reuse the returned view. Multiple app names in one `info` call share the same lookup.
 
 ## Local actions in 0.1.2
@@ -57,8 +59,8 @@ An identical active WhatsApp query can be reused without typing. A different que
 
 - Inspect controls, operate windows, perform bounded visual navigation, highlight controls and verify visible labels. See [the command guide](SKILL.md).
 - WhatsApp navigation is experimental and sensitive to layout and language. Start with a test account. Require explicit recipient and text approval for sends. Never use a raw click or keyboard shortcut to bypass a refusal. A cleared composer does not confirm delivery.
-- Copy selected files into a local archive and index text, links, images, up to 20 PDF pages or up to 8 video frames. A partial scan is not a full conversation export or a full video analysis.
-- Optional transcription needs `ffmpeg` and `whisper-cli` on the executing host's PATH and a compatible Whisper model at `~/Library/Application Support/DotPilot/small.bin`. These are not bundled.
+- Copy selected files into a local archive and index text, links, images, up to 20 PDF pages or up to 8 video frames. To add a Desktop shortcut on request, run `mac archive prepare GROUP --shortcut`. Existing items are preserved. A partial scan is not a full conversation export or a full video analysis.
+- Optional transcription needs `ffmpeg` and `whisper-cli` in /opt/homebrew/bin or on the executing host's PATH and a compatible Whisper model at `~/Library/Application Support/DotPilot/small.bin`. These are not bundled.
 - No continuous screen feed, background monitoring or bundled web agent.
 
 ## Privacy and removal

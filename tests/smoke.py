@@ -14,6 +14,7 @@ with tempfile.TemporaryDirectory(prefix="DotPilot QA ") as tmp:
     install = [repo / "install.sh", "--core-only"]
     subprocess.run(install, env=env, check=True)
     cli = home / ".codex/skills/dotpilot/scripts/mac"
+    subprocess.run([cli.with_name("check-search")],env=env,check=True)
     original = cli.read_bytes()
     again = subprocess.run(install, env=env, capture_output=True)
     assert again.returncode and b"Existing installation preserved" in again.stderr
@@ -28,6 +29,7 @@ with tempfile.TemporaryDirectory(prefix="DotPilot QA ") as tmp:
     assert run("assist","recent")==[]
     caps=run("capabilities")
     assert caps["memory_initialized"] and caps["lab"] and all(caps["helpers"].values())
+    assert caps["offline"]["ok"] and caps["offline"]["passed"] and caps["latest_lab_live"] is None
     assert not caps["web_environment"]
     assert "HTTPS" in run("webview",value='{"url":"http://example.com"}',ok=False)
     assert "install-browser" in run("webview",value='{"url":"https://example.com"}',ok=False)
@@ -44,6 +46,17 @@ with tempfile.TemporaryDirectory(prefix="DotPilot QA ") as tmp:
     group = "Demo"
     inbox = Path(run("archive", "prepare", group)["inbox"])
     assert inbox.is_relative_to(home)
+    desk=home/"Desktop"
+    desk.mkdir(exist_ok=True)
+    shortcut=desk/"DotPilot Archive"
+    shortcut.write_text("Keep")
+    run("archive","prepare",group,"--shortcut",ok=False)
+    assert shortcut.read_text()=="Keep"
+    shortcut.unlink()
+    for _ in range(2):
+        run("archive","prepare",group,"--shortcut")
+        assert shortcut.is_symlink() and shortcut.resolve()==inbox.parent.resolve()
+    print("PASS archive shortcut, collision and reuse")
     source = home / "Downloads" / "sample.txt"
     source.parent.mkdir()
     payload = "فاتورة تجريبية\n\nTest signature https://example.org/test"
