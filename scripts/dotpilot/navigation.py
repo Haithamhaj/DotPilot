@@ -79,13 +79,10 @@ def navigation(op, app, token, expected=""):
 
     n = widget(d, token)
     if op == "chatrow":
-        require(
-            is_picker(d, rootwin)
-            and n["role"] == "Button"
-            and norm(expected)
-            and norm(n["label"]) == norm(expected),
-            "Expected exact New chat contact",
-        )
+        require(is_picker(d, rootwin), "New chat picker not verified")
+        require(n["role"] == "Button", "Expected a contact button")
+        require(norm(expected), "Contact name required")
+        require(norm(n["label"]) == norm(expected), "Contact name mismatch")
         require(
             norm(expected)
             not in {

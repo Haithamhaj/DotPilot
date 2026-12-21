@@ -49,6 +49,13 @@ func checkResult(_ role: String, _ value: NSNumber?, _ first: Bool? = nil, _ las
   if let first, first == last { row["enabled"] = first }
   return row
 }
+func singleReport(_ role: String, _ value: NSNumber?, _ first: Bool?, _ last: Bool?, _ sameMouse: Bool) -> [String: Any] {
+  var row = checkResult(role, value, first, last)
+  row["verified"] = true
+  row["scope"] = "background_label_only"
+  row["sameMouse"] = sameMouse
+  return row
+}
 func expired(_ elapsed: TimeInterval) -> Bool { elapsed >= 5 }
 func validLabels(_ labels: [String]) -> Bool {
   (1...16).contains(labels.count) && Set(labels).count == labels.count
@@ -59,6 +66,10 @@ func validLabels(_ labels: [String]) -> Bool {
 func selfTest() {
   let names = [["Export", "Export"], ["Include notes"], ["Previous"], ["Previous"]]
   guard (try? resolve(["Include notes", "Export"], names: names)) == [1, 0],
+    singleReport("AXButton", nil, true, true, true)["enabled"] as? Bool == true,
+    singleReport("AXButton", nil, false, false, true)["enabled"] as? Bool == false,
+    singleReport("AXButton", nil, false, true, true)["enabled"] == nil,
+    singleReport("AXButton", nil, nil, nil, true)["enabled"] == nil,
     validLabels(["A", "B"]), !validLabels(["A", "A"]),
     !validLabels(Array(repeating: "A", count: 17)),
     checkResult("AXButton", nil, true, true)["enabled"] as? Bool == true,
@@ -181,13 +192,8 @@ if grouped {
 let x = initial[0]
 guardState()
 let value = attr(x, "AXValue") as? NSNumber
-var report: [String: Any] = [
-  "verified": true, "role": str(x, "AXRole"), "sameMouse": point() == mouse,
-  "scope": "background_label_only",
-]
-report.merge(checkResult(str(x, "AXRole"), value, initialEnabled[0], enabled(confirmed[0]))) {
-  _, new in new
-}
+var report = singleReport(
+  str(x, "AXRole"), value, initialEnabled[0], enabled(confirmed[0]), point() == mouse)
 if args.count == 4 {
   guard expected.path == "/System/Applications/Clock.app",
     target.bundleIdentifier == "com.apple.clock",

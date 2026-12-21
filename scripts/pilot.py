@@ -186,6 +186,36 @@ RECEIPT_COMMANDS = frozenset(
     ]
 )
 
+# Keep arbitrary labels, names and helper output out of persistent receipts.
+CHAT_FAILURES = {
+    "New chat still visible": "picker_still_visible",
+    "New chat picker not verified": "picker_unverified",
+    "Expected a contact button": "not_contact_button",
+    "Contact name required": "missing_name",
+    "Contact name mismatch": "name_mismatch",
+    "Ambiguous name": "ambiguous_name",
+    "Not a contact": "not_contact",
+    "Expected a contact group": "missing_group",
+    "Unexpected contact geometry": "unexpected_geometry",
+    "No distinct row surface": "no_row_surface",
+    "Window geometry mismatch": "window_mismatch",
+    "No unique active chat panel": "panel_not_unique",
+    "Active chat title does not match": "title_mismatch",
+    "Self-chat identity not verified": "self_unverified",
+    "Panel recipient mismatch": "panel_mismatch",
+    "No unique message composer": "composer_not_unique",
+    "Unverified recipient panel": "panel_unverified",
+    "Active recipient not verified": "recipient_unverified",
+    "Unsupported messaging application": "unsupported_app",
+}
+
+
+def chat_failure(error):
+    prefix = "Click performed, navigation unverified: "
+    code = CHAT_FAILURES.get(error.removeprefix(prefix), "unverified")
+    return "after_click_" + code if error.startswith(prefix) else code
+
+
 if __name__ == "__main__":
     started = time.monotonic()
     stage = "unknown"
@@ -209,6 +239,8 @@ if __name__ == "__main__":
         ok=ok,
     )
     item["elapsed_ms"] = round((time.monotonic() - started) * 1000)
+    if not ok and op in ("chatrow", "target"):
+        item["reason"] = chat_failure(result)
     if op == "watch" and ok:
         item.update(event=result.get("event"), frames=result.get("frames"))
     if op == "navigate" and ok:

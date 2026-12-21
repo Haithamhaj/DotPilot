@@ -51,7 +51,7 @@ After installation, try this read-only request.
 
 Each operation returns a receipt. Check the result and the evidence for each step. A receipt identifies a run. It cannot prove that a message arrived or that a search covered every file.
 
-**A real send is possible.** Start with drafts. The native send command checks the authorization flag, recipient, focused draft and recent duplicates. Your explicit request to send the specified text to a clear recipient is sufficient. Your assistant should ask if the recipient or content is unclear. DotPilot cannot enforce how a separate browser, connector or shell handles your accounts.
+**A real send is possible.** Start with drafts. Use `send` for native messaging. It checks authorization, the recipient, the focused draft and recent duplicates. A general click on a Send button bypasses the recipient and duplicate checks. Your explicit request to send the specified text to a clear recipient is sufficient. Your assistant should ask if the recipient or content is unclear. DotPilot cannot enforce how a separate browser, connector or shell handles your accounts.
 
 Your assistant may receive visible text, files or images through its tools. DotPilot stores receipts, local search preferences and archives under `~/Library/Application Support/DotPilot`. Keep this folder private. No always-on monitor runs.
 
@@ -59,4 +59,4 @@ Your assistant may receive visible text, files or images through its tools. DotP
 
 [Command reference](REFERENCE.md) · [Code and tests](CONTRIBUTING.md) · [Upstream attribution](notices/NOTICE)
 
-Haitham Hamadneh created DotPilot with assistance from OpenAI Codex. DeskDive and NVIDIA NOCA informed the original experiments. The public browser adapter derives from NOCA. This independent project has no affiliation with Apple or OpenAI.
+Haitham Hamadneh created DotPilot with assistance from OpenAI Codex. DeskDive and NVIDIA NOCA informed the original experiments. The public browser adapter derives from NOCA. The license in `notices/LICENSE` covers NVIDIA components. No separate license has been selected for original DotPilot code. This independent project has no affiliation with Apple or OpenAI.

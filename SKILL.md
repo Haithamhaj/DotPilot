@@ -3,7 +3,7 @@ name: dotpilot
 description: Extend your existing tools with local Mac actions, background checks and file processing. Use DotPilot for missing capabilities or fewer local calls. Supports English and Arabic requests.
 ---
 
-# DotPilot v0.3.1
+# DotPilot v0.3.2
 
 You remain the user's assistant. Plan the task, choose tools and verify the final outcome in this conversation. DotPilot runs the local steps you request and returns evidence. It has no independent planner or conversation.
 

@@ -322,6 +322,15 @@ for app in ("WhatsApp", "Messages"):
 
 other = dict(app="Demo", nodes=[dict(role="Window", label="Example"), field])
 refuses(messaging.verify_target, other, "Example")
+other["bundle_id"] = "local.demo.unsupported"
+try:
+    messaging.verify_target(other, "Example")
+except ValueError as error:
+    assert str(error) == "Unsupported messaging application"
+else:
+    raise AssertionError("Unsupported bundle accepted")
+assert pilot["chat_failure"]("No unique active chat panel") == "panel_not_unique"
+assert pilot["chat_failure"]("private name") == "unverified"
 other["bundle_id"] = "com.apple.MobileSMS"
 refuses(messaging.verify_target, other, "Example")
 other["nodes"].append(dict(area, id=1))
@@ -340,3 +349,34 @@ print("PASS chat guards, recipient binding and separate lookup hints")
 helper = Path(sys.argv[1]).with_name("background")
 assert json.loads(subprocess.check_output([helper, "--self-test"]))["verified"]
 print("PASS grouped checks, duplicate rejection, native failures, redaction and Swift fixtures")
+
+# Exercise the four pre-click refusals without opening an application.
+from dotpilot import navigation as nav
+from subprocess import CompletedProcess
+import json
+
+for window, role, expected, code in [
+    ("Other", "Button", "Example", "picker_unverified"),
+    ("New Chat", "Group", "Example", "not_contact_button"),
+    ("New Chat", "Button", "", "missing_name"),
+    ("New Chat", "Button", "Other", "name_mismatch"),
+]:
+    view = dict(id=1, label=window, rect=[0, 0, 500, 500])
+    inspection = CompletedProcess([], 0, stdout=json.dumps(view))
+    with (
+        patch.object(nav, "stable", return_value=dict(pid=1, nodes=[])),
+        patch.object(nav, "widget", return_value=dict(role=role, label="Example")),
+        patch.object(nav.subprocess, "run", return_value=inspection) as helper,
+    ):
+        try:
+            nav.navigation("chatrow", "WhatsApp", "token", expected)
+        except ValueError as error:
+            assert pilot["chat_failure"](str(error)) == code
+        else:
+            raise AssertionError("Unexpected contact action")
+        helper.assert_called_once()
+        assert helper.call_args.args[0][2] == "inspect"
+assert pilot["chat_failure"](
+    "Click performed, navigation unverified: New chat still visible"
+) == "after_click_picker_still_visible"
+print("PASS contact selection diagnostics and redaction")
