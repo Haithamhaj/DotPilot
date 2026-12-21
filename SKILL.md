@@ -1,15 +1,17 @@
 ---
 name: dotpilot
-description: Use DotPilot for authorized Mac tasks that require native controls, window observation or local file processing. Supports English and Arabic requests.
+description: Extend your existing tools with local Mac actions, background checks and file processing. Use DotPilot for missing capabilities or fewer local calls. Supports English and Arabic requests.
 ---
 
-# DotPilot v0.3.0
+# DotPilot v0.3.1
+
+You remain the user's assistant. Plan the task, choose tools and verify the final outcome in this conversation. DotPilot runs the local steps you request and returns evidence. It has no independent planner or conversation.
 
 ## Choose the tool
 
 Respect the user's device, app and tool choices. Answer directly when possible. Prefer an authorized connector when it covers the task. For an existing website session, use the agent's connected browser and verify the site, tab and account. Stop on ambiguity. The public web reader cannot access that session.
 
-Use DotPilot for the remaining local steps. Reuse verified results, combine compatible checks and report the evidence that matters. Local history can guide a lookup. It cannot authorize an action or establish its cost.
+Use DotPilot when a local step fills a gap, improves verification or avoids interrupting the user. For example, use the connected mailbox for an email and a local archive search for the files the user selected. Compare the evidence yourself. Reuse verified results, combine compatible checks and report the evidence that matters. Local history can guide a lookup. It cannot authorize an action or establish its cost.
 
 ## Connect to the intended Mac
 

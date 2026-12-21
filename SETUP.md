@@ -1,6 +1,6 @@
 # Set up DotPilot on your Mac
 
-Run the permission check from the app that will control your Mac. The installer may use a different app.
+DotPilot installs local commands for your existing assistant. Run the permission check from the app that will control your Mac. The installer may use a different app.
 
 Tested locally on Apple silicon with macOS 26.6.2 and Swift 6.3.3. Other configurations need verification. You need Python 3.11 or later with SQLite 3.24 or later and Apple Command Line Tools.
 

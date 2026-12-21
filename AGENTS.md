@@ -1,4 +1,10 @@
-# Installing DotPilot for a user
+# DotPilot for agents
+
+DotPilot extends the assistant that already has access to the user’s Mac. Keep planning, conversation and outcome checks in that assistant. Use its existing tools first. Call DotPilot for a missing capability or a local step that can reduce interruptions or repeated calls. Return one answer to the user.
+
+For runtime decisions, read [SKILL.md](SKILL.md). Use [REFERENCE.md](REFERENCE.md) for command details.
+
+## Installation
 
 Use [SETUP.md](SETUP.md) as the installation and update guide. Confirm the intended Mac and runtime host if unclear. Preserve existing installations. Update or roll back only on request.
 

@@ -1,16 +1,24 @@
 # DotPilot
 
-DotPilot gives your AI assistant a way to finish tasks on your Mac when its connected tools cannot. It can check a control in a running app, search files you selected, or watch a window for a specific change. It reports what it verified and where it stopped.
+**DotPilot adds local Mac tools to the AI assistant you already use.**
 
-**Mac preview 0.3.0** · [Download](https://github.com/Haithamhaj/DotPilot/releases/tag/v0.3.0) · [Install](SETUP.md) · [Update](SETUP.md#updates-and-recovery)
+Keep working in the same conversation. Your assistant understands the request, chooses the tools and checks the outcome. It calls DotPilot for specific steps on your Mac and gets back evidence of what worked or where the task stopped. There is no second agent to run or separate chat to open.
 
-## Find a receipt while you keep working
+**Mac preview 0.3.1** · [Download](https://github.com/Haithamhaj/DotPilot/releases/tag/v0.3.1) · [Install](SETUP.md) · [Update](SETUP.md#updates-and-recovery)
+
+## When does DotPilot help?
+
+If you ask for a supplier invoice by email, your assistant can use its connected mailbox. If you also want to compare that invoice with files on your Mac, it can use DotPilot to search just the collection you selected. Your assistant compares the results and gives you one answer.
+
+The goal is to finish more of the task with fewer interruptions and fewer trips between your assistant and your Mac. A single local call can check several controls while you keep working. Time and cost savings depend on the task and the assistant.
+
+## Find an invoice while you keep working
 
 > I saved two supplier invoices in Downloads. Copy these two files into a collection called Purchases. Find invoice INV-247 and tell me which file contains it. Leave the originals alone.
 
 Your assistant picks the files you named. DotPilot copies them into a local collection, checks the copies and indexes supported content. The assistant can then show the matching filename and text for you to verify. If a scan skips a file, the assistant should tell you what is missing. You can search the same collection again later.
 
-This works with selected files on your Mac. A PDF scan covers up to 20 pages. A video scan samples up to eight frames. Audio transcription needs separate tools.
+Search matches text and filenames without regard to case. Word, Excel and PowerPoint files are copied and searchable by filename only. A PDF scan covers up to 20 pages. A video scan samples up to eight frames. Audio transcription needs separate tools.
 
 ## What you can ask
 
@@ -22,7 +30,7 @@ This works with selected files on your Mac. A PDF scan covers up to 20 pages. A 
 | Tell me what changes in this window over the next ten seconds. | One event summary or a timeout. | Keep the app in front. |
 | Prepare a multiline WhatsApp draft for my review. | A checked draft when the conversation and empty editor can be verified. | This needs the app in front. |
 
-Your assistant chooses how to do the work. For email it can use a connected mailbox. For a website where you are signed in it can use its own connected browser. DotPilot handles the remaining local steps. Its public web reader runs in a separate Chrome session.
+For a signed-in website, your assistant can use its connected browser. DotPilot’s public web reader uses a separate Chrome session.
 
 ## Get started
 

@@ -1,4 +1,5 @@
-DotPilot for Mac
+DotPilot adds Mac tools to your existing AI assistant.
+Keep using the same conversation after setup.
 
 Read README.md for examples and requirements.
 

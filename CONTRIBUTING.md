@@ -1,6 +1,10 @@
 # Working on DotPilot
 
-Start with a task that the assistant cannot finish with its existing tools. Describe what the user asked, which app was in front, the expected evidence and the actual result. Remove names, private text, file paths and tokens before sharing a report.
+DotPilot extends an existing assistant. Conversation, planning and tool selection belong to that assistant. Keep contributions focused on local Mac operations and the evidence they return.
+
+Start with a real task. Check what the assistant can already do. Identify a missing capability or a measurable improvement in accuracy, elapsed time, cost or user effort. Prefer combining existing commands before adding a new one.
+
+Describe the expected result and what you observed. Separate local execution time from the full time to answer. Report cost savings only when measured. Remove names, private text, file paths and tokens from reports.
 
 ## Find the right code
 
