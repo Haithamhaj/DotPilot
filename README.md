@@ -1,9 +1,19 @@
 # DotPilot
 
-**Local Mac controls for a connected ChatGPT dot** · v0.2.0 preview
+**Local Mac controls for a connected ChatGPT dot** · v0.2.1 preview
 Created by **Haitham Hamadneh**, with development assistance from OpenAI Codex.
 
 Ask your dot to open Clock, select Stopwatch and check that Start is visible. DotPilot gives it a local command for each action and a way to inspect the result. The dot plans the steps. This independent project is unaffiliated with OpenAI or Apple.
+
+## Installing with Claude Code or another agent?
+
+[Read the setup and permissions guide](SETUP.md) · [Which app needs Accessibility?](SETUP.md#3-accessibility--which-app-should-i-allow)
+
+Give your agent this prompt:
+
+> Install the DotPilot core from https://github.com/Haithamhaj/DotPilot on this Mac. Read AGENTS.md and SETUP.md first. Preserve any existing install. My ChatGPT dot will control the Mac. Run offline checks, then give me the dot verification prompt. Explain which host needs Accessibility and how to verify it. Report optional features separately. No add-ons, privacy changes, real messages or account tests.
+
+**No mandatory add-on.** Public web browsing has a separate optional installer. Speech transcription needs separate tools and a model. Both are skipped by default. [Check optional features](SETUP.md#5-optional-features--report-what-was-skipped).
 
 [Start here](START-HERE.txt) · [Command reference](REFERENCE.md)
 
@@ -20,10 +30,9 @@ Review the source. From the extracted project folder in Terminal, run
 
 ```sh
 bash Start.command
-"$HOME/.codex/skills/dotpilot/scripts/mac" probe
 ```
 
-Type y when asked. The installer builds six Swift helpers and a local two-window lab locally. It installs only into `~/.codex/skills/dotpilot` and refuses to replace an existing installation. It does not grant permissions or start a service. For the first run, use macOS System Settings → Privacy & Security. Review Accessibility for the process running the tools. Screen & System Audio Recording access is needed for screen capture and OCR. The terminal and your dot can have different access. Grant access only to a host you recognize. Restart that host if macOS requests it.
+Type y when asked. The core installer builds the helpers and test lab in `~/.codex/skills/dotpilot`. It preserves an existing installation and does not grant permissions. **Before controlling any app**, follow [SETUP.md](SETUP.md) to run the probe from the actual runtime host. If you already installed 0.2.0, use the same guide without reinstalling.
 
 Ask your dot in its own conversation
 
@@ -32,7 +41,7 @@ Ask your dot in its own conversation
 
 Check the screen. A successful command or receipt alone does not prove an outcome. If the dot cannot find the skill, give it the explicit path above. Connecting Codex alone does not connect a dot. The first test assumes English Clock labels. Localized apps may expose other names.
 
-## Window events and navigation in 0.2.0
+## Window events and navigation
 
 Use `watch APP change 10` to wait up to ten seconds for a visual change in one foreground window. The text mode takes a label on stdin. Stop with Escape or the visible Stop button. This returns one event without audio or saved video. The optional final label on `navigate` checks whether a distinct label appeared after the click. Reuse the returned view. Multiple app names in one `info` call share the same lookup.
 
@@ -68,7 +77,7 @@ The test builds into a temporary home, refuses a second install, exercises archi
 
 ## Credits and release status
 
-This preview extracts the Mac tools developed for a personal assistant. DeskDive and NVIDIA NOCA informed earlier experiments. The optional browser adapter derives from NVIDIA NOCA. See notices/ for attribution and licensing. No DeskDive executable is included. This is a private review candidate pending a licensing decision and a second-user trial.
+This preview extracts the Mac tools developed for a personal assistant. DeskDive and NVIDIA NOCA informed earlier experiments. The optional browser adapter derives from NVIDIA NOCA. See notices/ for attribution and licensing. No DeskDive executable is included. This public preview is intended for testing.
 
 ## Optional browser and local checks
 

@@ -1,10 +1,17 @@
-DotPilot 0.2.0    |    Private Mac preview    |    Haitham Hamadneh
+DotPilot 0.2.1    |    Mac preview    |    Haitham Hamadneh
 
 You need an Apple silicon Mac, your own ChatGPT dot with computer access,
 Apple Command Line Tools and Python 3.11 or newer. This is an unsigned
 source preview. Review it before running. No GitHub account is needed.
 
-1. Install
+Installing with an agent? Copy this request to Claude Code or your installer:
+
+Read AGENTS.md and SETUP.md in the DotPilot project. Install the core only
+and run its offline checks. My ChatGPT dot will operate this Mac. Preserve
+existing installations and tell me how to verify the dot separately. Do not
+change permissions or install extras. Report what remains untested.
+
+1. Install manually
 Unzip the package. Open Terminal, type cd followed by a space, drag the
 extracted DotPilot folder into Terminal, then press Return. Run this line:
 
@@ -24,7 +31,17 @@ receive on-screen text and images. Never send passwords or login codes.
 
 3. Copy one request at a time into your dot conversation
 
-A. Connection
+A. Accessibility check (do this from the dot, even if Terminal passed)
+On my connected Mac, read ~/.codex/skills/dotpilot/SKILL.md and run only
+"$HOME/.codex/skills/dotpilot/scripts/mac" probe directly from this dot.
+Report ok, at_login_window and the receipt or error. Do not change settings.
+
+If blocked, open SETUP.md, step 3. Only approve a recognized host in
+System Settings > Privacy & Security > Accessibility. Do not automatically
+approve Terminal just because it installed DotPilot. Repeat the probe from
+the dot after approval. Test screen capture separately in step C.
+
+A2. Connection
 Read ~/.codex/skills/dotpilot/SKILL.md on my connected Mac. Use only DotPilot
 directly. Report the installed version and the version of Calculator without
 opening it. Include DP receipts. Stop if unavailable. No delegation.
@@ -57,7 +74,7 @@ For an offline check from Terminal, run:
 Send Haitham the macOS version, chip, test letter, elapsed time, result and
 any redacted error. Do not send personal screenshots, archives or raw logs.
 Never use real chats or external sends in this trial. The browser and audio
-extras are optional. See README.md for details.
+extras are skipped by default. See SETUP.md, step 5.
 
 6. Remove
 Close the lab. In Finder press Shift-Command-G and enter ~/.codex/skills/

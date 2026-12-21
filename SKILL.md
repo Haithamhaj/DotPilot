@@ -3,7 +3,9 @@ name: dotpilot
 description: Use DotPilot on a connected Mac for authorized desktop tasks, screen reading, app navigation, text entry and local file analysis. Supports English and Arabic requests.
 ---
 
-# DotPilot v0.2.0
+# DotPilot v0.2.1
+For setup, permission errors or optional features, consult SETUP.md beside this file. Run probe from the actual control host. Never treat a successful installer as proof of Accessibility or screen capture. Never change permissions yourself.
+
 ## Mac connection order
 If probe reports at_login_window=true, stop foreground tasks until the user unlocks the Mac. Local metadata checks can still run.
 Plan, act and check in this dot conversation. First use the connected Mac directly (attach to the intended Mac and execute the local command there). Never delegate to Work, Codex or Qwen. Do not use the cloud computer as a substitute for the Mac.

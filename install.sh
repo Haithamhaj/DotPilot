@@ -14,7 +14,7 @@ stage=$(mktemp -d "$parent/.dotpilot.XXXXXXXX")
 trap 'rm -rf "$stage"' EXIT
 mkdir "$stage/scripts"
 cp -R notices "$stage/"
-cp SKILL.md REFERENCE.md "$stage/"
+cp SKILL.md REFERENCE.md SETUP.md "$stage/"
 cp scripts/{pilot.py,archive41.py,actions.py,mac,browser.py,lab.py,lab,check-search} "$stage/scripts/"
 printf '%s\n' "$python" > "$stage/scripts/python-path"
 chmod 700 "$stage/scripts/mac" "$stage/scripts/lab" "$stage/scripts/check-search"
@@ -41,4 +41,8 @@ for f in Path(sys.argv[1]).glob("*.py"): compile(f.read_bytes(),str(f),"exec")' 
 [[ ! -e "$dest" && ! -L "$dest" ]] || fail "Installation path changed."
 mv "$stage" "$dest"
 trap - EXIT
-echo "DotPilot installed. Check access with \"$dest/scripts/mac\" probe"
+echo "DotPilot core installed. Accessibility and screen capture have not been verified."
+echo "Run the following from the host that will control the Mac, not just the installer:"
+echo '"$HOME/.codex/skills/dotpilot/scripts/mac" probe'
+echo "Permission steps: $dest/SETUP.md"
+echo "Optional features skipped: webview dependencies and speech transcription tools/model."
