@@ -13,6 +13,13 @@ with tempfile.TemporaryDirectory(prefix="DotPilot QA ") as tmp:
     env = dict(os.environ, HOME=str(home))
     install = [repo / "install.sh", "--core-only"]
     subprocess.run(install, env=env, check=True)
+    import sqlite3
+    memory=home/"Library/Application Support/DotPilot/execution-memory/steps.sqlite3"
+    assert memory.is_file()
+    with sqlite3.connect(memory.as_uri()+"?mode=ro",uri=True) as db:
+        for table in ("tasks","routes","trials","patterns"):
+            assert db.execute("select count(*) from "+table).fetchone()==(0,)
+    print("PASS SQLite initialized with four empty tables before first use")
     cli = home / ".codex/skills/dotpilot/scripts/mac"
     subprocess.run([cli.with_name("check-search")],env=env,check=True)
     original = cli.read_bytes()

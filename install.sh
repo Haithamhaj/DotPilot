@@ -40,6 +40,21 @@ for name in ('DotPilotSource','DotPilotInbox'):
 LAB
 "$python" -I -c 'from pathlib import Path; import sys
 for f in Path(sys.argv[1]).glob("*.py"): compile(f.read_bytes(),str(f),"exec")' "$stage/scripts"
+"$python" -I - "$stage/scripts/pilot.py" <<'MEMORY'
+import runpy, sys, sqlite3
+api=runpy.run_path(sys.argv[1])
+base=api["root"]/"execution-memory"
+db=base/"steps.sqlite3"
+if db.is_symlink() or base.is_symlink():
+    sys.exit("Review the linked memory location before installing.")
+if db.exists():
+    with sqlite3.connect(db.as_uri()+"?mode=ro",uri=True) as conn:
+        conn.execute("SELECT count(*) FROM sqlite_master").fetchone()
+    print("SQLite: existing local memory preserved.")
+else:
+    api["assist"](api,base,"recent")
+    print("SQLite: empty local memory initialized.")
+MEMORY
 [[ ! -e "$dest" && ! -L "$dest" ]] || fail "Installation path changed."
 mv "$stage" "$dest"
 trap - EXIT

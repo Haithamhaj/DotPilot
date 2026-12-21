@@ -10,6 +10,8 @@ Use the intended Mac and its signed-in user. Confirm which app or agent will ope
 bash check.sh
 ```
 
+Check for the SQLite read/write success line. The check uses a temporary file with the same interpreter selected by install.sh. If all candidates fail, check temporary storage and install a Python 3.11+ distribution with sqlite3 support. Installing a standalone SQLite CLI does not fix a missing Python module. Do not install a package named sqlite3 via pip.
+
 If authorized to install and no previous copy exists, run:
 
 ```sh
@@ -18,6 +20,8 @@ bash install.sh
 ```
 
 For interactive setup run `bash Start.command` instead. Existing core detected? Keep it, run the offline check and continue with step 5 for browsing. A missing core prerequisite blocks installation. A browser warning leaves the core installed and returns exit 0. Check the browser separately. Offline checks use synthetic data and cannot verify macOS permissions.
+
+Run `"$HOME/.codex/skills/dotpilot/scripts/mac" capabilities` after setup and report `memory_initialized`. This flag checks file presence. For a fresh install, expect true even before the first lookup. Keep existing data in place. Never upload the database.
 
 ## 2. Check the actual control host
 

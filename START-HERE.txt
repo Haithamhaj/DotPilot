@@ -1,7 +1,8 @@
-DotPilot 0.2.4    |    Mac preview    |    Haitham Hamadneh
+DotPilot 0.2.5    |    Mac preview    |    Haitham Hamadneh
 
 You need an Apple silicon Mac, your own ChatGPT dot with computer access,
-Apple Command Line Tools and Python 3.11 or newer. This is an unsigned
+Apple Command Line Tools and Python 3.11+ with sqlite3. Setup checks SQLite
+and prepares local memory automatically. This is an unsigned
 source preview. Review it before running. No GitHub account is needed.
 
 Installing with an agent? Copy this request to Claude Code or your installer:

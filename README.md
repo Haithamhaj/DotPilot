@@ -1,6 +1,6 @@
 # DotPilot
 
-**Local Mac controls for a connected ChatGPT dot** · v0.2.4 preview
+**Local Mac controls for a connected ChatGPT dot** · v0.2.5 preview
 Created by **Haitham Hamadneh**, with development assistance from OpenAI Codex.
 
 Ask your dot to open Clock, select Stopwatch and check that Start is visible. DotPilot gives it a local command for each action and a way to inspect the result. The dot plans the steps. This independent project is unaffiliated with OpenAI or Apple.
@@ -18,6 +18,8 @@ Give your agent this prompt:
 [Start here](START-HERE.txt) · [Command reference](REFERENCE.md)
 
 ## Local learning
+
+**SQLite is included in the setup workflow.** DotPilot uses the selected Python interpreter's sqlite3 module (SQLite 3.24+). No extra server, database CLI or pip package is needed. The installer tests a temporary database and creates an empty local database at `~/Library/Application Support/DotPilot/execution-memory/steps.sqlite3` on fresh installs, including offline installs. Existing databases are preserved. The ZIP contains code only, never a user's database.
 
 DotPilot remembers which method found a visible label in each app. It shares those results across flow and assist, falls back after misses and compares reliability before speed. Run `~/.codex/skills/dotpilot/scripts/mac assist stats Clock` for a local report. The report includes recent timings and non-executable flow and batch patterns. It never grants permission to act. To remove an app's execution memory, use `mac assist forget APP`. Operation receipts and duplicate-send protection are separate. See [the memory guide](REFERENCE.md#local-execution-memory).
 
