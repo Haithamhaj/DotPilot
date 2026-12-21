@@ -1,0 +1,44 @@
+#!/bin/bash
+set -euo pipefail
+umask 077
+cd "$(dirname "$0")"
+fail() { echo "$*" >&2; exit 1; }
+[[ $(uname -s) == Darwin && $(uname -m) == arm64 ]] || fail "Use a native Apple Silicon Mac shell."
+[[ "$HOME" == /* && "$HOME" != / ]] || fail "Expected an absolute user home."
+dest="$HOME/.codex/skills/dotpilot"
+[[ ! -e "$dest" && ! -L "$dest" ]] || fail "Existing installation preserved at $dest"
+python=$(bash check.sh --python)
+parent=$(dirname "$dest")
+mkdir -p "$parent"
+stage=$(mktemp -d "$parent/.dotpilot.XXXXXXXX")
+trap 'rm -rf "$stage"' EXIT
+mkdir "$stage/scripts"
+cp -R notices "$stage/"
+cp SKILL.md REFERENCE.md "$stage/"
+cp scripts/{pilot.py,archive41.py,actions.py,mac,browser.py,lab.py,lab,check-search} "$stage/scripts/"
+printf '%s\n' "$python" > "$stage/scripts/python-path"
+chmod 700 "$stage/scripts/mac" "$stage/scripts/lab" "$stage/scripts/check-search"
+cp tests/guards.py "$stage/scripts/guards.py"
+for name in driver navhit25 visual27 sidebar33 media41 live31; do
+  echo "Building $name"
+  xcrun swiftc -O "src/$name.swift" -o "$stage/scripts/$name"
+done
+mkdir "$stage/lab"
+xcrun swiftc src/lab.swift -o "$stage/lab/model"
+"$python" -I - "$stage/lab" <<'LAB'
+import sys,plistlib,shutil
+from pathlib import Path
+base=Path(sys.argv[1])
+for name in ('DotPilotSource','DotPilotInbox'):
+    d=base/(name+'.app')/'Contents'
+    (d/'MacOS').mkdir(parents=True)
+    shutil.copy2(base/'model',d/'MacOS'/name)
+    (d/'Info.plist').write_bytes(plistlib.dumps(dict(CFBundleName=name,CFBundleExecutable=name,CFBundleIdentifier='local.dotpilot.'+name,CFBundlePackageType='APPL',CFBundleVersion='1')))
+(base/'model').unlink()
+LAB
+"$python" -I -c 'from pathlib import Path; import sys
+for f in Path(sys.argv[1]).glob("*.py"): compile(f.read_bytes(),str(f),"exec")' "$stage/scripts"
+[[ ! -e "$dest" && ! -L "$dest" ]] || fail "Installation path changed."
+mv "$stage" "$dest"
+trap - EXIT
+echo "DotPilot installed. Check access with \"$dest/scripts/mac\" probe"
