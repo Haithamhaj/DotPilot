@@ -36,7 +36,7 @@ if a.count == 3 && a[1] == "status" {
   emit(
     [
       "app": app.localizedName ?? "", "pid": Int(app.processIdentifier),
-      "bundle": app.bundleURL?.path ?? "",
+      "bundle": app.bundleURL?.path ?? "", "bundle_id": app.bundleIdentifier ?? "",
     ] as [String: Any])
 }
 let p = app.processIdentifier
@@ -379,7 +379,7 @@ func tryMove(_ pt: CGPoint) {
 if a.count >= 3 && a[1] == "native" { runNative() }
 
 guard let win = attr(ae, "AXFocusedWindow") ?? (attr(ae, "AXWindows") as? [AXUIElement])?.first
-else { emit(["app": app.localizedName ?? "", "pid": p, "nodes": []] as [String: Any]) }
+else { emit(["app": app.localizedName ?? "", "bundle_id": app.bundleIdentifier ?? "", "pid": p, "nodes": []] as [String: Any]) }
 var nodes = [[String: Any]]()
 var refs = [AXUIElement]()
 var visits = 0
@@ -486,4 +486,4 @@ if a.count > 2 {
   }
   emit(["status": code.rawValue])
 }
-emit(["app": app.localizedName ?? "", "pid": p, "nodes": nodes] as [String: Any])
+emit(["app": app.localizedName ?? "", "bundle_id": app.bundleIdentifier ?? "", "pid": p, "nodes": nodes] as [String: Any])

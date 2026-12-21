@@ -4,6 +4,7 @@ from dotpilot.desktop import (
     capture,
     editable,
     frame,
+    guard_input,
     invoke,
     native,
     norm,
@@ -18,6 +19,7 @@ from dotpilot.messaging import edit_control, verify_target
 def foreground(op, args):
     app = args[0]
     w = frame(app)
+    guard_input(app, w, op, args[2] if op == "key" and len(args) == 3 else None)
     if op == "target":
         d = stable(app)
         box = verify_target(d, args[1])

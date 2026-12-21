@@ -179,8 +179,9 @@ def batch(api, plan, *, inspect_group=background_checks):
                     )
                 control = pending.pop(0)
                 step.update(route="background", role=control["role"])
-                if isinstance(control.get("selected"), bool):
-                    step["selected"] = control["selected"]
+                for field in ("selected", "enabled"):
+                    if isinstance(control.get(field), bool):
+                        step[field] = control[field]
             elif op == "info":
                 step.update(result=info(api, arg), route="bundle")
             elif op == "open":

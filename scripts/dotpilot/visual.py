@@ -12,7 +12,7 @@ import re
 import subprocess
 from pathlib import Path
 from dotpilot.runtime import driver, root
-from dotpilot.desktop import apps, front, invoke, norm, require, same
+from dotpilot.desktop import apps, front, guard_input, invoke, norm, require, same
 
 visual = str(Path(driver).with_name("visual"))
 
@@ -41,6 +41,8 @@ def visual_nav(app, *args):
 def visual_locked(app, *args):
     f = front()
     require(app in apps() and same(f, apps()[app]), "Expected app is not in front")
+    if args:
+        guard_input(app, f, "navigate")
     pid = f["pid"]
     loc = root / "dotpilot-views"
     loc.mkdir(exist_ok=True, mode=0o700)

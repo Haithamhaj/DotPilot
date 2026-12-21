@@ -36,9 +36,17 @@ func selection(_ role: String, _ value: NSNumber?) -> Bool? {
   else { return nil }
   return value.boolValue
 }
-func checkResult(_ role: String, _ value: NSNumber?) -> [String: Any] {
+func enabled(_ node: AXUIElement) -> Bool? {
+  guard let raw = attr(node, "AXEnabled"), CFGetTypeID(raw) == CFBooleanGetTypeID() else {
+    return nil
+  }
+  return raw as? Bool
+}
+
+func checkResult(_ role: String, _ value: NSNumber?, _ first: Bool? = nil, _ last: Bool? = nil) -> [String: Any] {
   var row: [String: Any] = ["role": role]
   if let selected = selection(role, value) { row["selected"] = selected }
+  if let first, first == last { row["enabled"] = first }
   return row
 }
 func expired(_ elapsed: TimeInterval) -> Bool { elapsed >= 5 }
@@ -53,6 +61,10 @@ func selfTest() {
   guard (try? resolve(["Include notes", "Export"], names: names)) == [1, 0],
     validLabels(["A", "B"]), !validLabels(["A", "A"]),
     !validLabels(Array(repeating: "A", count: 17)),
+    checkResult("AXButton", nil, true, true)["enabled"] as? Bool == true,
+    checkResult("AXButton", nil, false, false)["enabled"] as? Bool == false,
+    checkResult("AXButton", nil, true, false)["enabled"] == nil,
+    checkResult("AXButton", nil, nil, true)["enabled"] == nil,
     checkResult("AXRadioButton", 1)["selected"] as? Bool == true,
     checkResult("AXCheckBox", 0)["selected"] as? Bool == false,
     checkResult("AXCheckBox", 1)["selected"] as? Bool == true,
@@ -152,6 +164,7 @@ if grouped {
   labels = [args[2]]
 }
 let initial = lookup(labels)
+let initialEnabled = initial.map(enabled)
 usleep(120000)
 let confirmed = lookup(labels)
 for i in initial.indices where !CFEqual(initial[i], confirmed[i]) {
@@ -159,9 +172,8 @@ for i in initial.indices where !CFEqual(initial[i], confirmed[i]) {
 }
 guardState()
 if grouped {
-  let results = confirmed.map { el -> [String: Any] in
-    let role = str(el, "AXRole")
-    return checkResult(role, attr(el, "AXValue") as? NSNumber)
+  let results = confirmed.enumerated().map { i, el in
+    checkResult(str(el, "AXRole"), attr(el, "AXValue") as? NSNumber, initialEnabled[i], enabled(el))
   }
   guardState()
   emit(["verified": true, "owner": original, "checks": results])
@@ -173,7 +185,9 @@ var report: [String: Any] = [
   "verified": true, "role": str(x, "AXRole"), "sameMouse": point() == mouse,
   "scope": "background_label_only",
 ]
-if let chosen = selection(str(x, "AXRole"), value) { report["selected"] = chosen }
+report.merge(checkResult(str(x, "AXRole"), value, initialEnabled[0], enabled(confirmed[0]))) {
+  _, new in new
+}
 if args.count == 4 {
   guard expected.path == "/System/Applications/Clock.app",
     target.bundleIdentifier == "com.apple.clock",

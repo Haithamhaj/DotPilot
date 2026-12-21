@@ -6,7 +6,7 @@ import time
 import sqlite3
 from pathlib import Path
 from dotpilot.desktop import norm, require
-from dotpilot.memory import ordered_routes, pattern, prepare_learning, remember
+from dotpilot.memory import lookup_kind, ordered_routes, pattern, prepare_learning, remember
 
 
 def flow(api):
@@ -20,11 +20,12 @@ def flow(api):
     for s in plan:
         require(
             isinstance(s, dict)
-            and set(s) in ({"app", "kind", "label"}, {"app", "kind", "label", "independent"})
+            and {"app", "kind", "label"} <= set(s) <= {"app", "kind", "label", "independent", "target"}
             and type(s.get("independent", False)) is bool
             and all(isinstance(s[k], str) for k in ("app", "kind", "label")),
             "Invalid observation",
         )
+        lookup_kind(s["kind"], s.get("target"))
         require(
             s["app"] in paths
             and s["kind"] in ("navigation", "search", "files", "chat", "mail", "web"),
@@ -81,7 +82,7 @@ def flow(api):
         prepare_learning(db)
         started = time.monotonic()
         for i, s in enumerate(plan):
-            app, kind, q = s["app"], s["kind"], norm(s["label"])
+            app, kind, q = s["app"], lookup_kind(s["kind"], s.get("target")), norm(s["label"])
             rec = dict(step=i + 1, app=app, verified=False, attempts=[])
             details.append(rec)
             guard()

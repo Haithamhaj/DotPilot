@@ -25,6 +25,7 @@ Search matches text and filenames without regard to case. Word, Excel and PowerP
 | Request | What you get | Can you keep working? |
 | --- | --- | --- |
 | Check two installed app versions for a support ticket. | Version and build numbers in one response. | Yes. The apps can stay closed. |
+| Is Export enabled in a background window? | Enabled, disabled or unknown after two checks. | Yes, when the app exposes a unique accessible button. |
 | Check whether a known checkbox is on in an open background window. | Its state when the app exposes a readable value. | Yes. The check stops if it cannot verify the target. |
 | Show me where to click in the current window. | A temporary visual guide. | Keep that window visible. |
 | Tell me what changes in this window over the next ten seconds. | One event summary or a timeout. | Keep the app in front. |
@@ -50,7 +51,7 @@ After installation, try this read-only request.
 
 Each operation returns a receipt. Check the result and the evidence for each step. A receipt identifies a run. It cannot prove that a message arrived or that a search covered every file.
 
-**A real send is possible.** Start with drafts. The native send command checks the authorization flag, recipient, focused draft and recent duplicates. Your assistant must obtain your approval for the exact recipient and text. DotPilot cannot enforce how a separate browser, connector or shell handles your accounts.
+**A real send is possible.** Start with drafts. The native send command checks the authorization flag, recipient, focused draft and recent duplicates. Your explicit request to send the specified text to a clear recipient is sufficient. Your assistant should ask if the recipient or content is unclear. DotPilot cannot enforce how a separate browser, connector or shell handles your accounts.
 
 Your assistant may receive visible text, files or images through its tools. DotPilot stores receipts, local search preferences and archives under `~/Library/Application Support/DotPilot`. Keep this folder private. No always-on monitor runs.
 

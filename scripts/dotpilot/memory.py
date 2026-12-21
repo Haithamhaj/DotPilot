@@ -68,6 +68,16 @@ def remember(db, app, kind, route, hit, started):
         db.execute("insert or replace into routes values(?,?,?,?)", (app, kind, route, now))
 
 
+def lookup_kind(kind, target=None):
+    if kind not in ("chat", "mail", "search", "web", "navigation", "files"):
+        raise ValueError("Unknown task type")
+    if target is None:
+        return kind
+    if target not in ("button", "text", "field", "tab"):
+        raise ValueError("Unknown target hint")
+    return f"{kind}:{target}"
+
+
 def ordered_routes(db, app, kind):
     pref = db.execute("select route from routes where app=? and kind=?", (app, kind)).fetchone()
     if pref:
@@ -223,10 +233,11 @@ def assist(api, base, op, *args):
             save(k, stage, t["route"])
             return status(k)
         if op == "start":
-            app, kind = args
+            require(len(args) in (2, 3), "Expected APP KIND [TARGET]")
+            app = args[0]
+            kind = lookup_kind(*args[1:])
             require(
-                app in api["apps"]()
-                and kind in ("chat", "mail", "search", "web", "navigation", "files"),
+                app in api["apps"](),
                 "Unknown app or task type",
             )
             k = uuid.uuid4().hex[:14]

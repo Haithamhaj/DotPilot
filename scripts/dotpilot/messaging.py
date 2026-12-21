@@ -24,9 +24,9 @@ def verify_target(d, recipient):
     require(recipient.strip() and len(recipient) >= 2, "Recipient required")
     ns = d["nodes"]
     target = norm(recipient)
-    group = [norm(n["label"]) for n in ns if n["role"] == "Group"]
+    identity = norm(d.get("bundle_id", ""))
     headers = [norm(n["label"]) for n in ns if n["role"] in ("Heading", "Window")]
-    if norm(d.get("app", "")) == "whatsapp":
+    if identity in {"net.whatsapp.whatsapp", "net.whatsapp.whatsappdesktop"}:
         areas = [
             n
             for n in ns
@@ -77,19 +77,32 @@ def verify_target(d, recipient):
         ]
         require(len(boxes) == 1, "No unique message composer")
         return boxes[0]
-    require(
-        target in headers
-        or any(
-            g in ["messages in chat with " + target, "الرسائل في الدردشة مع " + target]
-            for g in group
-        ),
-        "Active recipient not verified",
-    )
+    if identity == "local.dotpilot.dotpilotinbox":
+        require(target == "dotpilotinbox" and target in headers, "Wrong test inbox")
+    else:
+        require(identity in {"com.apple.mobilesms", "com.apple.ichat"},
+                "Unsupported messaging application")
+        require(headers.count(target) == 1, "Active recipient not verified")
+    boxes = [
+        node for node in ns
+        if node["role"] == "TextArea" and not node.get("search")
+        and not re.search("search|بحث", node["label"], re.I)
+    ]
+    require(len(boxes) == 1, "No unique message composer")
+    box = boxes[0]
+    if identity != "local.dotpilot.dotpilotinbox":
+        panels = [
+            node for node in ns if node["role"] == "Group"
+            and norm(node["label"]) in ("messages in chat with " + target, "الرسائل في الدردشة مع " + target)
+        ]
+        require(len(panels) == 1 and box.get("parent") is not None
+                and box["parent"] == panels[0].get("id"), "Unverified recipient panel")
+    return box
 
 
 def bound(d, recipient, n):
     box = verify_target(d, recipient)
-    require(box is None or box == n, "Not the verified message composer")
+    require(box == n, "Not the verified message composer")
 
 
 def checkdraft(app, token, recipient):

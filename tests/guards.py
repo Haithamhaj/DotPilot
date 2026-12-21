@@ -25,7 +25,7 @@ area = dict(
 )
 title = dict(role="Button", label="Example", parent=1, rect=[10, 10, 100, 30])
 field = dict(role="TextArea", label="", parent=1, rect=[10, 500, 500, 70])
-tree = dict(app="WhatsApp", nodes=[area, title, field])
+tree = dict(app="WhatsApp", bundle_id="net.whatsapp.WhatsApp", nodes=[area, title, field])
 assert pilot["verify_target"](tree, "Example") == field
 refuses(pilot["verify_target"], tree, "Other")
 refuses(pilot["bound"], tree, "Example", dict(field, parent=2))
@@ -45,7 +45,7 @@ from pathlib import Path
 
 def test_submission():
     composer = dict(field, focused=True, content=text)
-    state = dict(app="WhatsApp", nodes=[area, title, composer])
+    state = dict(app="WhatsApp", bundle_id="net.whatsapp.WhatsApp", nodes=[area, title, composer])
     request = ("WhatsApp", "fixture", "Example", "--user-authorized")
 
     def submit(args):
@@ -118,6 +118,11 @@ def check():
 
 r = check()
 assert not r["verified"] and [x["verified"] for x in r["steps"]] == [False, True], r
+plan[1]["target"] = "button"
+assert check()["steps"][1]["verified"]
+plan[1]["target"] = "unsupported"
+refuses(check)
+del plan[1]["target"]
 plan[1]["independent"] = False
 assert len(check()["steps"]) == 1
 print("PASS independent partial recovery and dependent stop")
@@ -232,7 +237,7 @@ def test_background_batch():
         return dict(
             verified=True,
             owner=7 if app == "Demo" else 9,
-            checks=[dict(role="AXRadioButton", selected=i == 0) for i in range(len(labels))],
+            checks=[dict(role="AXRadioButton", selected=i == 0, enabled=i == 1) for i in range(len(labels))],
         )
 
     pair = [{"background": ["Demo", key]} for key in ("First", "Second")]
@@ -249,6 +254,11 @@ def test_background_batch():
     assert not seen
     result = batch(fake, pair, inspect_group=simulate)
     assert seen == [("Demo", ["First", "Second"])]
+    assert [r["enabled"] for r in result["steps"]] == [False, True]
+    unknown = batch(fake, pair, inspect_group=lambda *_: dict(
+        verified=True, owner=7, checks=[{"role": "AXButton"}, {"role": "AXButton", "enabled": None}]
+    ))
+    assert unknown["verified"] and all("enabled" not in s for s in unknown["steps"])
     assert result["verified"] and [r["selected"] for r in result["steps"]] == [True, False]
     result = batch(
         fake,
@@ -290,6 +300,49 @@ def test_background_batch():
 
 
 test_background_batch()
+
+from dotpilot.desktop import guard_input
+from dotpilot.memory import lookup_kind, ordered_routes, prepare_learning, remember
+import sqlite3
+
+for identity in ["com.apple.MobileSMS", "net.whatsapp.WhatsApp"]:
+    app_state = {"bundle_id": identity}
+    for op in ["click", "double", "right", "type", "write", "navigate", "drag"]:
+        refuses(guard_input, "Localized", app_state, op)
+    for key in ["cmd+v", "cmd+x", "delete", "cmd+z"]:
+        refuses(guard_input, "Localized", app_state, "key", key)
+    guard_input("Localized", app_state, "key", "cmd+f")
+    guard_input("Localized", app_state, "list")
+guard_input("Demo", {}, "click")
+from dotpilot import controls, visual
+with patch.object(controls, "frame", return_value={"ref": "ref", "bundle_id": "com.apple.MobileSMS"}), patch.object(
+    controls, "native"
+) as native:
+    refuses(pilot["main"], "key", "Localized", "ref", "cmd+v")
+    refuses(pilot["main"], "click", "Localized", "ref", "5", "10")
+    refuses(pilot["main"], "write", "Localized", "ref")
+    native.assert_not_called()
+with patch.object(visual, "front", return_value={"bundle": "/demo", "bundle_id": "net.whatsapp.WhatsApp"}), patch.object(
+    visual, "apps", return_value={"Localized": "/demo"}
+):
+    refuses(visual.visual_locked, "Localized", "ref", 1, 2)
+other = dict(app="Demo", nodes=[dict(role="Window", label="Example"), field])
+refuses(messaging.verify_target, other, "Example")
+other["bundle_id"] = "com.apple.MobileSMS"
+refuses(messaging.verify_target, other, "Example")
+other["nodes"].append(dict(area, id=1))
+assert messaging.verify_target(other, "Example") == field
+refuses(messaging.bound, other, "Example", dict(field, parent=3))
+
+with sqlite3.connect(":memory:") as history:
+    prepare_learning(history)
+    hint = lookup_kind("navigation", "text")
+    remember(history, "Demo", hint, "visual", True, time.monotonic())
+    assert ordered_routes(history, "Demo", hint)[0] == "visual"
+    assert ordered_routes(history, "Demo", lookup_kind("navigation", "button"))[0] == "controls"
+    assert lookup_kind("navigation") == "navigation"
+    refuses(lookup_kind, "navigation", "private text")
+print("PASS chat guards, recipient binding and separate lookup hints")
 helper = Path(sys.argv[1]).with_name("background")
 assert json.loads(subprocess.check_output([helper, "--self-test"]))["verified"]
 print("PASS grouped checks, duplicate rejection, native failures, redaction and Swift fixtures")
