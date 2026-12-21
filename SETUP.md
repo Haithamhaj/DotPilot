@@ -2,9 +2,9 @@
 
 **Installing is not controlling.** If Claude Code installs from Terminal but a ChatGPT dot will operate the Mac, run the control check from the dot. A successful Terminal check only establishes access through that launch path.
 
-## 1. Install the core only
+## 1. Install DotPilot with browsing
 
-Use the intended Mac and its signed-in user. Confirm which app or agent will operate DotPilot. Do not install in a cloud shell, use sudo or change HOME. Read the installer first. From the extracted project folder run:
+Use the intended Mac and its signed-in user. Confirm which app or agent will operate DotPilot. Do not install in a cloud shell, use sudo or change HOME. Review install.sh, install-browser.sh, browser-pins.txt and notices/ first. The default install downloads web dependencies. Use bash install.sh --core-only only if the user wants to skip web setup. From the extracted project folder run:
 
 ```sh
 bash check.sh
@@ -17,7 +17,7 @@ bash install.sh
 "$HOME/.codex/skills/dotpilot/scripts/check-search"
 ```
 
-For an interactive install, run `bash Start.command` instead. A missing prerequisite, existing install or blocked app is a reason to stop and explain. Preserve existing files. **Already on 0.2.0?** Keep that installation. The checks below work on it too. Offline checks test synthetic data, never macOS approval.
+For interactive setup run `bash Start.command` instead. Existing core detected? Keep it, run the offline check and continue with step 5 for browsing. A missing core prerequisite blocks installation. A browser warning leaves the core installed and returns exit 0. Check the browser separately. Offline checks use synthetic data and cannot verify macOS permissions.
 
 ## 2. Check the actual control host
 
@@ -72,15 +72,21 @@ If capture is denied, review **System Settings → Privacy & Security → Screen
 
 [Apple's screen recording instructions](https://support.apple.com/guide/mac-help/mchld6aa7d23/mac)
 
-## 5. Optional features — report what was skipped
+## 5. Verify browsing and report optional transcription
 
-| Feature | Included in core? | What to do |
+| Feature | Default setup | What to do |
 | --- | --- | --- |
 | Mac controls, Clock, offline tests, live lab | Yes | Use the checks above. No browser extension or model download. |
-| Public-page browsing via webview | Adapter code only | Optional separate install below. |
+| Public-page browsing via webview | Automatic with Chrome | Check the page title below. |
 | Local speech transcription | Command only | Supply ffmpeg, whisper-cli and a compatible Whisper model separately. |
 
-**Browser.** Inspect `scripts/mac capabilities` from the installed directory. The `web_environment` field checks for a Python executable only. An existing browser.py or Chrome installation alone does not mean webview works. If requested, review browser-pins.txt and install-browser.sh. Requires Google Chrome in /Applications and uv or Python 3.12. From the source directory run `bash install-browser.sh`. This downloads dependencies into a separate environment. It does not install a Chrome extension. Verify with a trusted public page only:
+**Browser.** The default installer runs install-browser.sh. It uses Google Chrome in /Applications and a private Python 3.12 environment in `~/Library/Application Support/DotPilot/web/env`. Setup uses uv or python3.12. If neither is available it bootstraps temporary uv. uv may download a user-local Python. No Chrome extension, account or existing tabs are needed. Webview uses a disposable profile and Chrome's mock keychain for public pages only. Never enter credentials. If a Keychain dialog appears, choose Cancel, stop the test and report it. Never reset a keychain for setup.
+
+The unidecode fallback warning is informational. Do not add packages for it.
+
+- If Chrome is missing, offer to install it with permission. Never install it silently.
+- For an earlier DotPilot installation with no web environment, or after fixing a blocker, run `bash install-browser.sh` from this release folder only. Preserve any existing environment. If its import check fails, report the error without deleting it.
+- Run the public test below after setup when network access is allowed. A successful import or `web_environment` flag alone does not verify browsing. If offline, mark webview untested.
 
 ```sh
 printf '%s' '{"url":"https://example.org"}' | "$HOME/.codex/skills/dotpilot/scripts/mac" webview

@@ -11,7 +11,7 @@ with tempfile.TemporaryDirectory(prefix="DotPilot QA ") as tmp:
     home = Path(tmp).resolve() / "New User"
     home.mkdir()
     env = dict(os.environ, HOME=str(home))
-    install = [repo / "install.sh"]
+    install = [repo / "install.sh", "--core-only"]
     subprocess.run(install, env=env, check=True)
     cli = home / ".codex/skills/dotpilot/scripts/mac"
     original = cli.read_bytes()

@@ -3,7 +3,7 @@ name: dotpilot
 description: Use DotPilot on a connected Mac for authorized desktop tasks, screen reading, app navigation, text entry and local file analysis. Supports English and Arabic requests.
 ---
 
-# DotPilot v0.2.1
+# DotPilot v0.2.2
 For setup, permission errors or optional features, consult SETUP.md beside this file. Run probe from the actual control host. Never treat a successful installer as proof of Accessibility or screen capture. Never change permissions yourself.
 
 ## Mac connection order

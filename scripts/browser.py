@@ -21,7 +21,8 @@ async def browse(url, link, td):
         bypass_csp=False,enable_default_extensions=False,keep_alive=False,
         executable_path='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
         user_data_dir=td+'/profile',downloads_path=td+'/downloads',
-        args=['--disable-background-networking','--disable-sync'])
+        # This disposable public-only profile has no use for the Mac login keychain.
+        args=['--disable-background-networking','--disable-sync','--use-mock-keychain'])
     browser=Browser(browser_profile=profile)
     async def dispatch(event):
         await browser.event_bus.dispatch(event)

@@ -5,6 +5,8 @@ cd "$(dirname "$0")"
 fail() { echo "$*" >&2; exit 1; }
 [[ $(uname -s) == Darwin && $(uname -m) == arm64 ]] || fail "Use a native Apple Silicon Mac shell."
 [[ "$HOME" == /* && "$HOME" != / ]] || fail "Expected an absolute user home."
+mode=${1:-default}
+[[ $# -le 1 && ( "$mode" == default || "$mode" == --core-only ) ]] || fail "Usage: bash install.sh [--core-only]"
 dest="$HOME/.codex/skills/dotpilot"
 [[ ! -e "$dest" && ! -L "$dest" ]] || fail "Existing installation preserved at $dest"
 python=$(bash check.sh --python)
@@ -45,4 +47,9 @@ echo "DotPilot core installed. Accessibility and screen capture have not been ve
 echo "Run the following from the host that will control the Mac, not just the installer:"
 echo '"$HOME/.codex/skills/dotpilot/scripts/mac" probe'
 echo "Permission steps: $dest/SETUP.md"
-echo "Optional features skipped: webview dependencies and speech transcription tools/model."
+if [[ "$mode" == --core-only ]]; then
+  echo "Browser setup skipped (--core-only)."
+elif ! bash install-browser.sh; then
+  echo "WARNING: Browser unavailable. Core installed. Resolve the error above and retry only: bash install-browser.sh" >&2
+fi
+echo "Speech transcription requires separate tools and model. See SETUP.md, step 5."

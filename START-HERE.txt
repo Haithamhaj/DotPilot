@@ -1,4 +1,4 @@
-DotPilot 0.2.1    |    Mac preview    |    Haitham Hamadneh
+DotPilot 0.2.2    |    Mac preview    |    Haitham Hamadneh
 
 You need an Apple silicon Mac, your own ChatGPT dot with computer access,
 Apple Command Line Tools and Python 3.11 or newer. This is an unsigned
@@ -6,10 +6,7 @@ source preview. Review it before running. No GitHub account is needed.
 
 Installing with an agent? Copy this request to Claude Code or your installer:
 
-Read AGENTS.md and SETUP.md in the DotPilot project. Install the core only
-and run its offline checks. My ChatGPT dot will operate this Mac. Preserve
-existing installations and tell me how to verify the dot separately. Do not
-change permissions or install extras. Report what remains untested.
+Install DotPilot from https://github.com/Haithamhaj/DotPilot on this Mac. Read AGENTS.md and SETUP.md. Include Chrome webview, run offline checks and verify example.org. Preserve existing tools. My ChatGPT dot will control this Mac. Give me its permission check prompt. Report blockers. Ask before installing Chrome or changing system settings.
 
 1. Install manually
 Unzip the package. Open Terminal, type cd followed by a space, drag the
@@ -73,8 +70,8 @@ For an offline check from Terminal, run:
 5. Feedback
 Send Haitham the macOS version, chip, test letter, elapsed time, result and
 any redacted error. Do not send personal screenshots, archives or raw logs.
-Never use real chats or external sends in this trial. The browser and audio
-extras are skipped by default. See SETUP.md, step 5.
+Never use real chats or external sends in this trial. Browser setup runs automatically with Chrome.
+Transcription remains optional. See SETUP.md, step 5.
 
 6. Remove
 Close the lab. In Finder press Shift-Command-G and enter ~/.codex/skills/

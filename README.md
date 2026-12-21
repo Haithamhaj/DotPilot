@@ -1,6 +1,6 @@
 # DotPilot
 
-**Local Mac controls for a connected ChatGPT dot** · v0.2.1 preview
+**Local Mac controls for a connected ChatGPT dot** · v0.2.2 preview
 Created by **Haitham Hamadneh**, with development assistance from OpenAI Codex.
 
 Ask your dot to open Clock, select Stopwatch and check that Start is visible. DotPilot gives it a local command for each action and a way to inspect the result. The dot plans the steps. This independent project is unaffiliated with OpenAI or Apple.
@@ -11,9 +11,9 @@ Ask your dot to open Clock, select Stopwatch and check that Start is visible. Do
 
 Give your agent this prompt:
 
-> Install the DotPilot core from https://github.com/Haithamhaj/DotPilot on this Mac. Read AGENTS.md and SETUP.md first. Preserve any existing install. My ChatGPT dot will control the Mac. Run offline checks, then give me the dot verification prompt. Explain which host needs Accessibility and how to verify it. Report optional features separately. No add-ons, privacy changes, real messages or account tests.
+> Install DotPilot from https://github.com/Haithamhaj/DotPilot on this Mac. Read AGENTS.md and SETUP.md. Include Chrome webview, run offline checks and verify example.org. Preserve existing tools. My ChatGPT dot will control this Mac. Give me its permission check prompt. Report blockers. Ask before installing Chrome or changing system settings.
 
-**No mandatory add-on.** Public web browsing has a separate optional installer. Speech transcription needs separate tools and a model. Both are skipped by default. [Check optional features](SETUP.md#5-optional-features--report-what-was-skipped).
+**One installer includes public web browsing.** With Google Chrome in /Applications, setup downloads the browser dependencies automatically. No extension is needed. Speech transcription remains optional. [Setup and recovery](SETUP.md).
 
 [Start here](START-HERE.txt) · [Command reference](REFERENCE.md)
 
@@ -32,7 +32,7 @@ Review the source. From the extracted project folder in Terminal, run
 bash Start.command
 ```
 
-Type y when asked. The core installer builds the helpers and test lab in `~/.codex/skills/dotpilot`. It preserves an existing installation and does not grant permissions. **Before controlling any app**, follow [SETUP.md](SETUP.md) to run the probe from the actual runtime host. If you already installed 0.2.0, use the same guide without reinstalling.
+Type y when asked. The installer builds the helpers and test lab in `~/.codex/skills/dotpilot`. It preserves an existing installation and does not grant permissions. **Before controlling any app**, follow [SETUP.md](SETUP.md) to run the probe from the actual runtime host. For earlier installs, follow step 5 to add browsing without replacing your tools.
 
 Ask your dot in its own conversation
 
@@ -77,8 +77,8 @@ The test builds into a temporary home, refuses a second install, exercises archi
 
 ## Credits and release status
 
-This preview extracts the Mac tools developed for a personal assistant. DeskDive and NVIDIA NOCA informed earlier experiments. The optional browser adapter derives from NVIDIA NOCA. See notices/ for attribution and licensing. No DeskDive executable is included. This public preview is intended for testing.
+This preview extracts the Mac tools developed for a personal assistant. DeskDive and NVIDIA NOCA informed earlier experiments. The browser adapter derives from NVIDIA NOCA. See notices/ for attribution and licensing. No DeskDive executable is included. This public preview is intended for testing.
 
-## Optional browser and local checks
+## Browser and local checks
 
-Run `bash check.sh` for prerequisites. After installation run `~/.codex/skills/dotpilot/scripts/check-search` for isolated offline tests. The optional `bash install-browser.sh` uses Chrome and uv or Python 3.12 to install dependencies in a separate environment. Review browser-pins.txt and notices/ first. Use trusted public HTTPS pages only. Do not install it for the basic trial.
+Run `bash check.sh` for core prerequisites. The default `bash install.sh` includes browser setup. Review browser-pins.txt and notices/ first. For offline setup use `bash install.sh --core-only`. Run `~/.codex/skills/dotpilot/scripts/check-search` for offline checks. Report webview separately using [step 5](SETUP.md).
