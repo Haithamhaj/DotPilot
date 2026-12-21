@@ -4,7 +4,7 @@
 
 Keep working in the same conversation. Your assistant understands the request, chooses the tools and checks the outcome. It calls DotPilot for specific steps on your Mac and gets back evidence of what worked or where the task stopped. There is no second agent to run or separate chat to open.
 
-**Mac preview 0.3.1** · [Download](https://github.com/Haithamhaj/DotPilot/releases/tag/v0.3.1) · [Install](SETUP.md) · [Update](SETUP.md#updates-and-recovery)
+**Mac preview 0.3.3** · [Download](https://github.com/Haithamhaj/DotPilot/releases/tag/v0.3.3) · [Install](SETUP.md) · [Update](SETUP.md#updates-and-recovery)
 
 ## When does DotPilot help?
 
