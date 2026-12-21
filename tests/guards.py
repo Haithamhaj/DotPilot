@@ -89,3 +89,48 @@ assert transition(False,view,"Other")=="missing"
 assert transition(False,dict(lines=view["lines"]*2),"New panel")=="ambiguous"
 assert transition(None,view,"New panel")=="unavailable"
 print("PASS post-navigation evidence")
+
+# Cross-tool learning using synthetic controls and OCR only.
+import sqlite3,time,tempfile
+from pathlib import Path
+with tempfile.TemporaryDirectory() as scratch:
+    home=Path(scratch)
+    api["root"]=home
+    base=home/"execution-memory"
+    label="FixtureOnly8392"
+    visual=dict(image="unused",geometry_verified=True,window_id=1,lines=[[label,10,15,.96]])
+    nodes=[]
+    def mock_ui(op,app,*args):
+        if op=="look":return dict(visual)
+        if op=="list":return [["token","Button",label,[]] for _ in nodes]
+        if op=="ocr":return dict(ref=app,lines=visual["lines"])
+        raise AssertionError(op)
+    api.update(main=mock_ui,stable=lambda app:dict(nodes=nodes))
+    def assist(*args):
+        sys.stdin=io.TextIOWrapper(io.BytesIO(label.encode()))
+        return pilot["assist"](api,base,*args)
+    plan=[dict(app="First",kind="navigation",label=label)]
+    assert check()["steps"][0]["attempts"]==["controls","visual"]
+    hit=assist("start","First","navigation")
+    assert hit["steps"]==["look","ocr"] and hit["route_learned"]
+    visual["lines"]=[]
+    nodes.append(dict(id=1,role="Button",label=label))
+    assert check()["steps"][0]["attempts"]==["visual","controls"]
+    assert assist("start","First","navigation")["steps"]==["list","list"]
+    before=assist("stats","First")
+    nodes.append(dict(id=2,role="Button",label=label))
+    assert not check()["verified"]
+    assert not assist("start","First","navigation")["route_learned"]
+    assert assist("stats","First")["methods"]==before["methods"]
+    assert before["sequences"][0]["successes"]==2
+    with sqlite3.connect(base/"steps.sqlite3") as db:
+        assert label not in str(list(db.iterdump()))
+        for route,seconds in [("controls",.2),("visual",.04)]*2:
+            pilot["remember"](db,"Second","search",route,True,time.monotonic()-seconds)
+        assert pilot["ordered_routes"](db,"Second","search")[0]=="visual"
+        pilot["remember"](db,"Second","search","visual",False,time.monotonic())
+        assert pilot["ordered_routes"](db,"Second","search")[0]=="controls"
+    assist("forget","First")
+    assert not any(assist("stats","First").values())
+    assert assist("stats","Second")["methods"]
+print("PASS automatic learning, shared routes, fallback, latency, ambiguity, redaction and forget")

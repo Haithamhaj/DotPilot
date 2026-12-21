@@ -150,4 +150,10 @@ def dispatch(api, op, *args):
     if op=="info":return info(api,*args)
     if op=="document":return document(api,*args)
     check(not args,"Pass the plan as JSON on stdin")
-    return batch(api,json.loads(sys.stdin.buffer.read(8193).decode()))
+    plan=json.loads(sys.stdin.buffer.read(8193).decode())
+    started=time.monotonic()
+    result=batch(api,plan)
+    if 'record_batch' in api:
+        app=next(iter(plan[0].values()))
+        result['metrics_saved']=api['record_batch'](app,['batch/'+step['op'] for step in result['steps']],result['verified'],started)
+    return result

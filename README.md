@@ -1,6 +1,6 @@
 # DotPilot
 
-**Local Mac controls for a connected ChatGPT dot** · v0.2.3 preview
+**Local Mac controls for a connected ChatGPT dot** · v0.2.4 preview
 Created by **Haitham Hamadneh**, with development assistance from OpenAI Codex.
 
 Ask your dot to open Clock, select Stopwatch and check that Start is visible. DotPilot gives it a local command for each action and a way to inspect the result. The dot plans the steps. This independent project is unaffiliated with OpenAI or Apple.
@@ -16,6 +16,10 @@ Give your agent this prompt:
 **One installer includes public web browsing.** With Google Chrome in /Applications, setup downloads the browser dependencies automatically. No extension is needed. Speech transcription remains optional. [Setup and recovery](SETUP.md).
 
 [Start here](START-HERE.txt) · [Command reference](REFERENCE.md)
+
+## Local learning
+
+DotPilot remembers which method found a visible label in each app. It shares those results across flow and assist, falls back after misses and compares reliability before speed. Run `~/.codex/skills/dotpilot/scripts/mac assist stats Clock` for a local report. The report includes recent timings and non-executable flow and batch patterns. It never grants permission to act. To remove an app's execution memory, use `mac assist forget APP`. Operation receipts and duplicate-send protection are separate. See [the memory guide](REFERENCE.md#local-execution-memory).
 
 ## Before installing
 
