@@ -112,7 +112,7 @@ Use navigate APP REF X Y for one clearly identified benign navigation click. REF
 
 ## Native messaging
 
-For native WhatsApp and Messages, use scoped search and chat navigation. Generic clicks, visual navigation, plain typing, writes and modifying shortcuts are blocked. Browser sessions have separate controls. Local draft and send require a supported application and a unique composer bound to the recipient. Messages requires a matching conversation group and header. If the app does not expose this evidence, stop. The bundled test inbox is a separate fixture.
+Use ordinary navigation in WhatsApp and Messages, including New Chat. Use draft, checkdraft and send for messages. General input does not verify recipients or prevent duplicate sends. Never use it to submit a message or bypass an uncertain result. Browser sessions have separate controls. Local draft and send require a supported application and a unique composer bound to the recipient. Messages requires a matching conversation group and header. If the app does not expose this evidence, stop. The bundled test inbox is a separate fixture.
 
 An explicit send request for a clear recipient and message is sufficient. Pass the authorization flag only for that request. Ask only for an unresolved decision. A failed check calls for inspection, never a generic click.
 

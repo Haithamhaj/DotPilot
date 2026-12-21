@@ -301,31 +301,25 @@ def test_background_batch():
 
 test_background_batch()
 
-from dotpilot.desktop import guard_input
+from dotpilot import desktop
 from dotpilot.memory import lookup_kind, ordered_routes, prepare_learning, remember
 import sqlite3
 
-for identity in ["com.apple.MobileSMS", "net.whatsapp.WhatsApp"]:
-    app_state = {"bundle_id": identity}
-    for op in ["click", "double", "right", "type", "write", "navigate", "drag"]:
-        refuses(guard_input, "Localized", app_state, op)
-    for key in ["cmd+v", "cmd+x", "delete", "cmd+z"]:
-        refuses(guard_input, "Localized", app_state, "key", key)
-    guard_input("Localized", app_state, "key", "cmd+f")
-    guard_input("Localized", app_state, "list")
-guard_input("Demo", {}, "click")
-from dotpilot import controls, visual
-with patch.object(controls, "frame", return_value={"ref": "ref", "bundle_id": "com.apple.MobileSMS"}), patch.object(
-    controls, "native"
-) as native:
-    refuses(pilot["main"], "key", "Localized", "ref", "cmd+v")
-    refuses(pilot["main"], "click", "Localized", "ref", "5", "10")
-    refuses(pilot["main"], "write", "Localized", "ref")
-    native.assert_not_called()
-with patch.object(visual, "front", return_value={"bundle": "/demo", "bundle_id": "net.whatsapp.WhatsApp"}), patch.object(
-    visual, "apps", return_value={"Localized": "/demo"}
-):
-    refuses(visual.visual_locked, "Localized", "ref", 1, 2)
+# Navigation should reach the native control. Submission is a separate command.
+for app in ("WhatsApp", "Messages"):
+    button = dict(id=1, role="Button", label="New Chat", press=True)
+    state = dict(app=app, pid=42, nodes=[button])
+    with patch.object(desktop, "stable", return_value=state), patch.object(
+        desktop, "ax", return_value={"status": 0}
+    ) as action:
+        token = desktop.row(state, button)[0]
+        result = pilot["main"]("press", app, token)
+        assert result["performed"] == "press" and not result["verified"]
+        action.assert_called_once()
+        button["label"] = "Send"
+        refuses(pilot["main"], "press", app, desktop.row(state, button)[0])
+        action.assert_called_once()
+
 other = dict(app="Demo", nodes=[dict(role="Window", label="Example"), field])
 refuses(messaging.verify_target, other, "Example")
 other["bundle_id"] = "com.apple.MobileSMS"

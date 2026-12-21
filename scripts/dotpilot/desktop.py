@@ -68,8 +68,7 @@ def apps():
         for k, v in inventory().items()
         if not re.search(
             (
-                r"(?i)^(?:warp(?:preview)?|ghostty|kitty|alacritty|wezterm)$|"
-                r"terminal|iterm|script editor|automation|automator|shortcuts|password|"
+                r"(?i)terminal|iterm|script editor|automation|automator|shortcuts|password|"
                 r"keychain|securityagent|system settings|console|disk utility|installer|"
                 r"wallet|authenticator|1password|remote desktop|anydesk|teamviewer|uninstall|"
                 r"keypass|bitwarden|keepass|sudo|migration assistant|activity monitor"
@@ -133,18 +132,6 @@ def row(d, n):
     ]
 
 
-CHAT_IDS = {"net.whatsapp.whatsapp", "net.whatsapp.whatsappdesktop", "com.apple.mobilesms", "com.apple.ichat"}
-
-
-def guard_input(app, state, op, key=None):
-    if norm(app) not in {"messages", "whatsapp", "الرسائل"} and norm(state.get("bundle_id", "")) not in CHAT_IDS:
-        return
-    if op == "key" and key in {"cmd+c", "cmd+f", "escape", "up", "down", "pageup", "pagedown"}:
-        return
-    require(op not in {"click", "double", "right", "type", "write", "navigate", "key", "drag"},
-            "Use verified chat navigation, search, draft or send")
-
-
 def basic(op, *args, return_state=False):
     if op == "probe":
         f = front()
@@ -182,8 +169,6 @@ def basic(op, *args, return_state=False):
     if op == "read":
         return {k: n[k] for k in ["role", "label", "url", "selected"] if k in n}
     if op == "press":
-        if n["role"] not in ("Row", "Tab", "RadioButton"):
-            guard_input(app, d, "click")
         require(
             n.get("press")
             and label
@@ -267,7 +252,6 @@ def frame(app):
     require(app in apps() and same(f, apps()[app]), "Expected application is not frontmost")
     w = invoke("native", "frame")
     require(w["pid"] == f["pid"], "Focus changed")
-    w["bundle_id"] = f.get("bundle_id", "")
     w["ref"] = hashlib.sha256(json.dumps([w["id"], w["rect"], w["pid"]]).encode()).hexdigest()[
         :14
     ]
