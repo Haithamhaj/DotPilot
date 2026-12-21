@@ -1,9 +1,12 @@
 """Pure checks using a synthetic accessibility tree. No keys or messages sent."""
+
 import io
 import runpy
 import sys
 
 pilot = runpy.run_path(sys.argv[1])
+
+
 def refuses(fn, *args):
     try:
         fn(*args)
@@ -11,15 +14,18 @@ def refuses(fn, *args):
         return
     raise AssertionError("Expected refusal")
 
-refuses(pilot["main"],"background-tab","Calculator","7")
-refuses(pilot["main"],"background-tab","Clock","Start")
-refuses(pilot["main"],"background","Terminal","Button")
+
+refuses(pilot["main"], "background-tab", "Calculator", "7")
+refuses(pilot["main"], "background-tab", "Clock", "Start")
+refuses(pilot["main"], "background", "Terminal", "Button")
 print("PASS background app and tab restrictions")
 
-area = dict(role="Group", label="Messages in chat with Example", parent=1, rect=[0,0,600,600])
-title = dict(role="Button", label="Example", parent=1, rect=[10,10,100,30])
-field = dict(role="TextArea", label="", parent=1, rect=[10,500,500,70])
-tree = dict(app="WhatsApp", nodes=[area,title,field])
+area = dict(
+    role="Group", label="Messages in chat with Example", parent=1, rect=[0, 0, 600, 600]
+)
+title = dict(role="Button", label="Example", parent=1, rect=[10, 10, 100, 30])
+field = dict(role="TextArea", label="", parent=1, rect=[10, 500, 500, 70])
+tree = dict(app="WhatsApp", nodes=[area, title, field])
 assert pilot["verify_target"](tree, "Example") == field
 refuses(pilot["verify_target"], tree, "Other")
 refuses(pilot["bound"], tree, "Example", dict(field, parent=2))
@@ -30,141 +36,260 @@ sys.stdin = io.TextIOWrapper(io.BytesIO(text.encode()))
 assert pilot["editable"](True) == text
 sys.stdin = io.TextIOWrapper(io.BytesIO(text.encode()))
 refuses(pilot["editable"], False)
+# Exercise the real send gate with a fake native key handler and isolated lock.
+from unittest.mock import patch
+from dotpilot import messaging
+import tempfile
+from pathlib import Path
+
+
+def test_submission():
+    composer = dict(field, focused=True, content=text)
+    state = dict(app="WhatsApp", nodes=[area, title, composer])
+    request = ("WhatsApp", "fixture", "Example", "--user-authorized")
+
+    def submit(args):
+        return messaging.edit_control("send", "WhatsApp", {}, args)
+
+    with tempfile.TemporaryDirectory() as tmp, patch.object(
+        messaging, "root", Path(tmp)
+    ), patch.object(messaging, "widget", return_value=composer), patch.object(
+        messaging, "stable", return_value=state
+    ), patch.object(
+        messaging, "editable", return_value=text
+    ), patch.object(
+        messaging, "native", return_value={"front": "Fixture"}
+    ) as key:
+        refuses(submit, request[:-1])
+        refuses(submit, ("WhatsApp", "fixture", "Other", "--user-authorized"))
+        composer["focused"] = False
+        refuses(submit, request)
+        composer.update(focused=True, content="Different")
+        refuses(submit, request)
+        key.assert_not_called()
+        composer["content"] = text
+        assert submit(request)["delivery"].startswith("unverified")
+        refuses(submit, request)
+        key.assert_called_once()
+
+
+test_submission()
 print("PASS fixture recipient, composer, ambiguity and multiline checks")
 
 import datetime, json, subprocess
 from pathlib import Path
-sidebar = Path(sys.argv[1]).with_name("sidebar33")
+
+sidebar = Path(sys.argv[1]).with_name("sidebar")
 assert json.loads(subprocess.check_output([sidebar, "--self-test"]))["passed"]
-hint=pilot["date_hint"]
-now=datetime.datetime.fromisoformat("2026-12-21T01:30:00+03:00")
-assert hint({"dateLabel":"Today at 11:35 AM"},now)["reason"]=="future_or_stale_label"
-assert hint({"dateLabel":"Yesterday, 11:35 AM"},now)["date"]=="2026-12-20"
-assert hint({"dateLabel":"أمس، ١١:٣٥ ص"},now)["time"]=="11:35:00"
-assert not hint({"dateLabel":"Today"},now)["verified"]
-assert hint({"dateEpoch":now.timestamp()-3600},now)["verified"]
-assert hint({},now)["reason"]=="no_attached_date"
-assert pilot["search_reason"]("different existing query")=="occupied"
-assert pilot["search_reason"]("secret input")=="unclassified"
+hint = pilot["date_hint"]
+now = datetime.datetime.fromisoformat("2026-12-21T01:30:00+03:00")
+assert hint({"dateLabel": "Today at 11:35 AM"}, now)["reason"] == "future_or_stale_label"
+assert hint({"dateLabel": "Yesterday, 11:35 AM"}, now)["date"] == "2026-12-20"
+assert hint({"dateLabel": "أمس، ١١:٣٥ ص"}, now)["time"] == "11:35:00"
+assert not hint({"dateLabel": "Today"}, now)["verified"]
+assert hint({"dateEpoch": now.timestamp() - 3600}, now)["verified"]
+assert hint({}, now)["reason"] == "no_attached_date"
+assert pilot["search_reason"]("different existing query") == "occupied"
+assert pilot["search_reason"]("secret input") == "unclassified"
 print("PASS sidebar reuse, refusal, redaction and relative dates")
 
 # Offline flow with two synthetic applications. The first lacks the requested label.
-flow=pilot["flow"]
-api=flow.__globals__
-api.update(apps=lambda:{"First":"First","Second":"Second"},frame=lambda app:{"id":1,"ref":app},
-    front=lambda: {},same=lambda *a:True,stable=lambda app:{"nodes":[] if app=="First" else [{"label":"found","id":1,"role":"Button"}]},
-    main=lambda *a:{"geometry_verified":True,"window_id":1,"image":"unused","lines":[]})
-plan=[dict(app=a,kind="navigation",label="found",independent=True) for a in ("First","Second")]
+flow = pilot["flow"]
+api = dict(pilot)
+api.update(
+    apps=lambda: {"First": "First", "Second": "Second"},
+    frame=lambda app: {"id": 1, "ref": app},
+    front=lambda: {},
+    same=lambda *a: True,
+    stable=lambda app: {
+        "nodes": [] if app == "First" else [{"label": "found", "id": 1, "role": "Button"}]
+    },
+    main=lambda *a: {"geometry_verified": True, "window_id": 1, "image": "unused", "lines": []},
+)
+plan = [
+    dict(app=a, kind="navigation", label="found", independent=True) for a in ("First", "Second")
+]
+
+
 def check():
-    sys.stdin=io.TextIOWrapper(io.BytesIO(json.dumps(plan).encode()))
-    return flow()
-r=check()
-assert not r["verified"] and [x["verified"] for x in r["steps"]]==[False,True],r
-plan[1]["independent"]=False
-assert len(check()["steps"])==1
+    sys.stdin = io.TextIOWrapper(io.BytesIO(json.dumps(plan).encode()))
+    return flow(api)
+
+
+r = check()
+assert not r["verified"] and [x["verified"] for x in r["steps"]] == [False, True], r
+plan[1]["independent"] = False
+assert len(check()["steps"]) == 1
 print("PASS independent partial recovery and dependent stop")
 
-actions=runpy.run_path(str(Path(sys.argv[1]).with_name("actions.py")))
-calls=[]
-def mock(op,*args):
+actions = runpy.run_path(str(Path(sys.argv[1]).with_name("actions.py")))
+calls = []
+
+
+def mock(op, *args):
     calls.append(op)
-    if op=="ocr":return {"ref":"ref","lines":[["Visible",1,2,.96]]}
-    if op=="press":return {"changed":False}
+    if op == "ocr":
+        return {"ref": "ref", "lines": [["Visible", 1, 2, 0.96]]}
+    if op == "press":
+        return {"changed": False}
     return {}
-fake=dict(apps=lambda:{"Demo":"demo","Calculator":"calc"},main=mock,norm=str.casefold,
-          frame=lambda _:{"ref":"ref"},stable=lambda _:{"nodes":[]})
-batch=actions["batch"]
-refuses(batch,fake,[{"open":"Demo"},{"send":"hello"}])
+
+
+fake = dict(
+    apps=lambda: {"Demo": "demo", "Calculator": "calc"},
+    main=mock,
+    norm=str.casefold,
+    frame=lambda _: {"ref": "ref"},
+    stable=lambda _: {"nodes": []},
+)
+batch = actions["batch"]
+refuses(batch, fake, [{"open": "Demo"}, {"send": "hello"}])
 assert not calls
-plan=[{"open":"Demo"},{"find":"Visible"}]
-assert batch(fake,plan)["steps"][-1]["route"]=="ocr"
-fake["stable"]=lambda _:{"nodes":[{"label":"Visible"}]*2}
-assert not batch(fake,plan)["verified"] and calls.count("ocr")==1
-fake["stable"]=lambda _:{"nodes":[{"label":"7","role":"Button","press":True}]}
-fake["row"]=lambda *_:["test"]
-out=batch(fake,[{"open":"Calculator"},{"press":"7"},{"press":"7"}])
-assert not out["verified"] and calls.count("press")==1
-refuses(actions["document"],fake,"Messages","ref")
+plan = [{"open": "Demo"}, {"find": "Visible"}]
+assert batch(fake, plan)["steps"][-1]["route"] == "ocr"
+fake["stable"] = lambda _: {"nodes": [{"label": "Visible"}] * 2}
+assert not batch(fake, plan)["verified"] and calls.count("ocr") == 1
+fake["stable"] = lambda _: {"nodes": [{"label": "7", "role": "Button", "press": True}]}
+fake["row"] = lambda *_: ["test"]
+out = batch(fake, [{"open": "Calculator"}, {"press": "7"}, {"press": "7"}])
+assert not out["verified"] and calls.count("press") == 1
+refuses(actions["document"], fake, "Messages", "ref")
 print("PASS fallback, ambiguity, no replay and editor isolation")
-transition=pilot["transition"]
-view=dict(lines=[["New panel",0,0,.95]])
-assert transition(False,view,"New panel")=="appeared"
-assert transition(True,view,"New panel")=="already_visible"
-assert transition(False,view,"Other")=="missing"
-assert transition(False,dict(lines=view["lines"]*2),"New panel")=="ambiguous"
-assert transition(None,view,"New panel")=="unavailable"
+from dotpilot.visual import transition
+
+view = dict(lines=[["New panel", 0, 0, 0.95]])
+assert transition(False, view, "New panel") == "appeared"
+assert transition(True, view, "New panel") == "already_visible"
+assert transition(False, view, "Other") == "missing"
+assert transition(False, dict(lines=view["lines"] * 2), "New panel") == "ambiguous"
+assert transition(None, view, "New panel") == "unavailable"
 print("PASS post-navigation evidence")
 
 # Cross-tool learning using synthetic controls and OCR only.
-import sqlite3,time,tempfile
+import sqlite3, time, tempfile
 from pathlib import Path
+
 with tempfile.TemporaryDirectory() as scratch:
-    home=Path(scratch)
-    api["root"]=home
-    base=home/"execution-memory"
-    label="FixtureOnly8392"
-    visual=dict(image="unused",geometry_verified=True,window_id=1,lines=[[label,10,15,.96]])
-    nodes=[]
-    def mock_ui(op,app,*args):
-        if op=="look":return dict(visual)
-        if op=="list":return [["token","Button",label,[]] for _ in nodes]
-        if op=="ocr":return dict(ref=app,lines=visual["lines"])
+    home = Path(scratch)
+    api["root"] = home
+    base = home / "execution-memory"
+    label = "FixtureOnly8392"
+    visual = dict(
+        image="unused", geometry_verified=True, window_id=1, lines=[[label, 10, 15, 0.96]]
+    )
+    nodes = []
+
+    def mock_ui(op, app, *args):
+        if op == "look":
+            return dict(visual)
+        if op == "list":
+            return [["token", "Button", label, []] for _ in nodes]
+        if op == "ocr":
+            return dict(ref=app, lines=visual["lines"])
         raise AssertionError(op)
-    api.update(main=mock_ui,stable=lambda app:dict(nodes=nodes))
+
+    api.update(main=mock_ui, stable=lambda app: dict(nodes=nodes))
+
     def assist(*args):
-        sys.stdin=io.TextIOWrapper(io.BytesIO(label.encode()))
-        return pilot["assist"](api,base,*args)
-    plan=[dict(app="First",kind="navigation",label=label)]
-    assert check()["steps"][0]["attempts"]==["controls","visual"]
-    hit=assist("start","First","navigation")
-    assert hit["steps"]==["look","ocr"] and hit["route_learned"]
-    visual["lines"]=[]
-    nodes.append(dict(id=1,role="Button",label=label))
-    assert check()["steps"][0]["attempts"]==["visual","controls"]
-    assert assist("start","First","navigation")["steps"]==["list","list"]
-    before=assist("stats","First")
-    nodes.append(dict(id=2,role="Button",label=label))
+        sys.stdin = io.TextIOWrapper(io.BytesIO(label.encode()))
+        return pilot["assist"](api, base, *args)
+
+    plan = [dict(app="First", kind="navigation", label=label)]
+    assert check()["steps"][0]["attempts"] == ["controls", "visual"]
+    hit = assist("start", "First", "navigation")
+    assert hit["steps"] == ["look", "ocr"] and hit["route_learned"]
+    visual["lines"] = []
+    nodes.append(dict(id=1, role="Button", label=label))
+    assert check()["steps"][0]["attempts"] == ["visual", "controls"]
+    assert assist("start", "First", "navigation")["steps"] == ["list", "list"]
+    before = assist("stats", "First")
+    nodes.append(dict(id=2, role="Button", label=label))
     assert not check()["verified"]
-    assert not assist("start","First","navigation")["route_learned"]
-    assert assist("stats","First")["methods"]==before["methods"]
-    assert before["sequences"][0]["successes"]==2
-    with sqlite3.connect(base/"steps.sqlite3") as db:
+    assert not assist("start", "First", "navigation")["route_learned"]
+    assert assist("stats", "First")["methods"] == before["methods"]
+    assert before["sequences"][0]["successes"] == 2
+    with sqlite3.connect(base / "steps.sqlite3") as db:
         assert label not in str(list(db.iterdump()))
-        for route,seconds in [("controls",.2),("visual",.04)]*2:
-            pilot["remember"](db,"Second","search",route,True,time.monotonic()-seconds)
-        assert pilot["ordered_routes"](db,"Second","search")[0]=="visual"
-        pilot["remember"](db,"Second","search","visual",False,time.monotonic())
-        assert pilot["ordered_routes"](db,"Second","search")[0]=="controls"
-    assist("forget","First")
-    assert not any(assist("stats","First").values())
-    assert assist("stats","Second")["methods"]
-print("PASS automatic learning, shared routes, fallback, latency, ambiguity, redaction and forget")
+        for route, seconds in [("controls", 0.2), ("visual", 0.04)] * 2:
+            pilot["remember"](db, "Second", "search", route, True, time.monotonic() - seconds)
+        assert pilot["ordered_routes"](db, "Second", "search")[0] == "visual"
+        pilot["remember"](db, "Second", "search", "visual", False, time.monotonic())
+        assert pilot["ordered_routes"](db, "Second", "search")[0] == "controls"
+    assist("forget", "First")
+    assert not any(assist("stats", "First").values())
+    assert assist("stats", "Second")["methods"]
+print(
+    "PASS automatic learning, shared routes, fallback, latency, ambiguity, redaction and forget"
+)
+
 
 # No real applications or native controls in this test.
 def test_background_batch():
     seen = []
+
     def simulate(api, app, labels):
         seen.append((app, list(labels)))
-        return dict(verified=True, owner=7 if app=="Demo" else 9,
-                    checks=[dict(role="AXRadioButton",selected=i==0) for i in range(len(labels))])
-    code = batch.__globals__
-    original = code["background_checks"]
-    code["background_checks"] = simulate
-    try:
-        pair = [{"background":["Demo",key]} for key in ("First","Second")]
-        for bad in ({"open":"Demo"},{"send":"X"},{"background-tab":["Clock","Stopwatch"]},
-                    {"background":["Terminal","X"]},{"background":["Demo",""]},{"background":"abc"}):
-            refuses(batch,fake,pair+[bad])
-        assert not seen
-        result=batch(fake,pair)
-        assert seen==[("Demo",["First","Second"])]
-        assert result["verified"] and [r["selected"] for r in result["steps"]]==[True,False]
-        result=batch(fake,pair+[{"background":["Calculator","7"]}]+pair)
-        assert result["stop"] and result["steps"][-1]["reason"]=="focus_changed" and len(seen)==3
-        code["background_checks"] = lambda *_: dict(verified=True,owner=7,checks=[])
-        result=batch(fake,pair)
-        assert result["stop"] and len(result["steps"])==1 and not result["verified"]
-    finally:
-        code["background_checks"] = original
+        return dict(
+            verified=True,
+            owner=7 if app == "Demo" else 9,
+            checks=[dict(role="AXRadioButton", selected=i == 0) for i in range(len(labels))],
+        )
+
+    pair = [{"background": ["Demo", key]} for key in ("First", "Second")]
+    for bad in (
+        {"open": "Demo"},
+        {"send": "X"},
+        {"background-tab": ["Clock", "Stopwatch"]},
+        {"background": ["Terminal", "X"]},
+        {"background": ["Demo", ""]},
+        {"background": "abc"},
+        pair[0],
+    ):
+        refuses(lambda: batch(fake, pair + [bad], inspect_group=simulate))
+    assert not seen
+    result = batch(fake, pair, inspect_group=simulate)
+    assert seen == [("Demo", ["First", "Second"])]
+    assert result["verified"] and [r["selected"] for r in result["steps"]] == [True, False]
+    result = batch(
+        fake,
+        pair + [{"background": ["Calculator", "7"]}, {"background": ["Demo", "Third"]}],
+        inspect_group=simulate,
+    )
+    assert (
+        result["stop"] and result["steps"][-1]["reason"] == "focus_changed" and len(seen) == 3
+    )
+    result = batch(fake, pair, inspect_group=lambda *_: dict(verified=True, owner=7, checks=[]))
+    assert result["stop"] and len(result["steps"]) == 1 and not result["verified"]
+    for error, reason in [
+        ("Label not found", "label_not_found"),
+        ("Ambiguous label", "ambiguous_label"),
+        ("Target changed", "target_changed"),
+        ("Stopped: focus or application changed", "focus_changed"),
+        ("Inspection timed out", "inspection_timeout"),
+        ("PrivateText", "background_unverified"),
+    ]:
+
+        def fail(*args, **kwargs):
+            return subprocess.CompletedProcess([], 1, json.dumps(dict(error=error, index=1)))
+
+        result = batch(dict(fake, driver="driver", run_helper=fail), pair)
+        assert result["stop"] and result["steps"][0]["reason"] == reason
+        assert result["steps"][0]["failed_step"] == 2 and "PrivateText" not in str(result)
+
+    def timeout(*args, **kwargs):
+        raise subprocess.TimeoutExpired("helper", 9)
+
+    for runner, reason in [
+        (timeout, "inspection_timeout"),
+        (lambda *a, **k: subprocess.CompletedProcess([], 1, b"bad"), "background_unverified"),
+    ]:
+        assert (
+            batch(dict(fake, driver="driver", run_helper=runner), pair)["steps"][0]["reason"]
+            == reason
+        )
+
+
 test_background_batch()
-print("PASS grouped background checks, prevalidation, focus changes and incomplete evidence")
+helper = Path(sys.argv[1]).with_name("background")
+assert json.loads(subprocess.check_output([helper, "--self-test"]))["verified"]
+print("PASS grouped checks, duplicate rejection, native failures, redaction and Swift fixtures")

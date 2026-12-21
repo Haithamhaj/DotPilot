@@ -1,29 +1,8 @@
-# DotPilot setup for humans and installation agents
+# Set up DotPilot on your Mac
 
-**Installing is not controlling.** If Claude Code installs from Terminal but a ChatGPT dot will operate the Mac, run the control check from the dot. A successful Terminal check only establishes access through that launch path.
+Run the permission check from the app that will control your Mac. The installer may use a different app.
 
-## Updates and recovery
-
-Run only on the intended Mac while DotPilot and the lab are idle. Use a fresh checkout of the official repository for older installs. No sudo or background agent. If the user has edited the installed code, explain that edits remain in the backup and are not merged.
-
-For versions before 0.2.6 run these commands from the new source folder. Do not run install.sh over a previous install.
-
-```sh
-bash update.sh check-update
-bash update.sh update
-```
-
-Starting with 0.2.6 use the installed commands directly.
-
-```sh
-M="$HOME/.codex/skills/dotpilot/scripts/mac"
-"$M" check-update
-"$M" update
-```
-
-Run update only on request. It checks the official GitHub releases, including numbered previews, verifies the ZIP against GitHub's SHA-256 digest, and builds the core in a temporary home. It tests before and after swapping code. Existing browser dependencies are reused. It does not install missing add-ons or change permissions. If the final checks fail it swaps back. Verify the returned version and backup path. Re-read the installed SKILL.md after a change.
-
-For an explicitly requested downgrade, run `"$M" rollback` or `bash update.sh rollback` from the current source folder. Rollback works offline with a tested older backup. It restores code, not a snapshot of personal data. After returning to a version before 0.2.6 use the source-folder commands next time. Backups stay under `~/Library/Application Support/DotPilot/update-backups`. Treat backups as private. Do not manually delete the active installation if an update fails.
+Tested locally on Apple silicon with macOS 26.6.2 and Swift 6.3.3. Other configurations need verification. You need Python 3.11 or later with SQLite 3.24 or later and Apple Command Line Tools.
 
 ## 1. Install DotPilot with browsing
 
@@ -48,7 +27,7 @@ Run `"$HOME/.codex/skills/dotpilot/scripts/mac" capabilities` after setup and re
 
 ## 2. Check the actual control host
 
-For a ChatGPT dot, first connect the intended Mac under the dot's Computers settings. Keep the Mac online and unlocked. If you installed via another agent, give the user this prompt to paste into the dot:
+For a ChatGPT dot, connect your Mac under Computers in the dot settings. See [OpenAI’s connection guide](https://help.openai.com/en/articles/20001530-getting-started-with-your-dot). Keep the Mac online and unlocked. If you installed via another agent, give the user this prompt to paste into the dot:
 
 > On my connected Mac, read ~/.codex/skills/dotpilot/SKILL.md. Run only "$HOME/.codex/skills/dotpilot/scripts/mac" probe directly from this dot. Report ok, at_login_window and the DP receipt or the exact error. Do not switch tools, open apps or change permissions.
 
@@ -66,9 +45,11 @@ For a terminal agent that will itself operate the Mac, run the same command in i
 | `ok: true` and `at_login_window: false` | The control check passed for this route. Screen capture is still untested. |
 | Other error | Report the exact redacted error. Do not guess that more permissions are needed. |
 
-## 3. Accessibility — which app should I allow?
+<a id="accessibility"></a>
 
-**The user must make this decision.** This gives an app broad control of the Mac, including the ability to interact with other apps. Only approve a trusted host you recognize.
+## 3. Choose the app for Accessibility
+
+Accessibility lets the approved app control other apps on your Mac. You decide which host to trust. Only approve a trusted host you recognize.
 
 1. Try the probe through the intended host. The check may return an error without a macOS prompt.
 2. If macOS shows an accessibility alert, note the exact app name. Choose **Open System Settings** in that alert. Otherwise open **Apple menu → System Settings → Privacy & Security → Accessibility**.
@@ -135,3 +116,30 @@ Missing tools or model affect transcription only. Verify separately on an approv
 ## 6. Handoff
 
 Report core installed or preserved, offline result, runtime host, Accessibility, screen capture, webview and transcription. Use **verified**, **blocked**, **not tested** or **skipped** for each. Include the next user action for any blocker. Never share unredacted logs. To revoke access later, turn off the same entries in Privacy & Security if they are no longer needed by that host.
+
+## Updates and recovery
+
+Run only on the intended Mac while DotPilot and the lab are idle. Use a fresh checkout of the official repository for older installs. No sudo or background agent. If the user has edited the installed code, explain that edits remain in the backup and are not merged.
+
+For versions before 0.2.6 run these commands from the new source folder. Do not run install.sh over a previous install.
+
+```sh
+bash update.sh check-update
+bash update.sh update
+```
+
+Starting with 0.2.6 use the installed commands directly.
+
+```sh
+M="$HOME/.codex/skills/dotpilot/scripts/mac"
+"$M" check-update
+"$M" update
+```
+
+Run update only on request. It checks the official GitHub releases, including numbered previews, verifies the ZIP against GitHub's SHA-256 digest, and builds the core in a temporary home. It tests before and after swapping code. Existing browser dependencies are reused. It does not install missing add-ons or change permissions. If the final checks fail it swaps back. Verify the returned version and backup path. Re-read the installed SKILL.md after a change.
+
+For an explicitly requested downgrade, run `"$M" rollback` or `bash update.sh rollback` from the current source folder. Rollback works offline with a tested older backup. It restores code, not a snapshot of personal data. After returning to a version before 0.2.6 use the source-folder commands next time. Backups stay under `~/Library/Application Support/DotPilot/update-backups`. Treat backups as private. Do not manually delete the active installation if an update fails.
+
+## Removal
+
+Stop active tasks. Move only `~/.codex/skills/dotpilot` to Trash. Review archives and backups in `~/Library/Application Support/DotPilot` before removing any local data. Temporary screenshots may remain after an interrupted run. Revoke host permissions you no longer need.

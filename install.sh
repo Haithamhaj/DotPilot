@@ -17,11 +17,13 @@ trap 'rm -rf "$stage"' EXIT
 mkdir "$stage/scripts"
 cp -R notices "$stage/"
 cp SKILL.md REFERENCE.md SETUP.md "$stage/"
-cp scripts/{pilot.py,update.py,archive41.py,actions.py,mac,browser.py,lab.py,lab,check-search} "$stage/scripts/"
+cp scripts/{pilot.py,update.py,archive.py,actions.py,mac,browser.py,lab.py,lab,check-search} "$stage/scripts/"
 printf '%s\n' "$python" > "$stage/scripts/python-path"
 chmod 700 "$stage/scripts/mac" "$stage/scripts/lab" "$stage/scripts/check-search"
+mkdir "$stage/scripts/dotpilot"
+cp scripts/dotpilot/*.py "$stage/scripts/dotpilot/"
 cp tests/guards.py "$stage/scripts/guards.py"
-for name in driver navhit25 visual27 sidebar33 media41 live31 background; do
+for name in driver navigation visual sidebar media watch background; do
   echo "Building $name"
   xcrun swiftc -O "src/$name.swift" -o "$stage/scripts/$name"
 done
@@ -39,7 +41,7 @@ for name in ('DotPilotSource','DotPilotInbox'):
 (base/'model').unlink()
 LAB
 "$python" -I -c 'from pathlib import Path; import sys
-for f in Path(sys.argv[1]).glob("*.py"): compile(f.read_bytes(),str(f),"exec")' "$stage/scripts"
+for f in Path(sys.argv[1]).rglob("*.py"): compile(f.read_bytes(),str(f),"exec")' "$stage/scripts"
 "$python" -I - "$stage/scripts/pilot.py" <<'MEMORY'
 import runpy, sys, sqlite3
 api=runpy.run_path(sys.argv[1])

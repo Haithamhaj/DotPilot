@@ -1,0 +1,35 @@
+# Working on DotPilot
+
+Start with a task that the assistant cannot finish with its existing tools. Describe what the user asked, which app was in front, the expected evidence and the actual result. Remove names, private text, file paths and tokens before sharing a report.
+
+## Find the right code
+
+| Area | Start here |
+| --- | --- |
+| CLI routing and receipt fields | `scripts/pilot.py` |
+| Application discovery, window identity and controls | `scripts/dotpilot/desktop.py`, `controls.py`, `src/driver.swift` |
+| Background plans and results | `scripts/actions.py`, `scripts/dotpilot/monitor.py`, `src/background.swift` |
+| Recipient binding, draft checks and duplicate protection | `scripts/dotpilot/messaging.py` |
+| Navigation and search | `scripts/dotpilot/navigation.py`, `search.py`, `src/sidebar.swift` |
+| Visual evidence and window events | `scripts/dotpilot/visual.py`, `src/visual.swift`, `src/watch.swift` |
+| Lookup history and multi-step observations | `scripts/dotpilot/memory.py`, `flow.py` |
+| Files and media | `scripts/archive.py`, `scripts/dotpilot/media.py`, `src/media.swift` |
+| Installation and recovery | `install.sh`, `scripts/update.py` |
+
+## Run the offline checks
+
+Use an Apple silicon Mac with the prerequisites in [SETUP.md](SETUP.md).
+
+```sh
+bash check.sh
+python3 tests/update.py
+python3 tests/smoke.py
+```
+
+The smoke test builds a temporary installation. It runs Python guard tests and the Swift self-tests. No signed-in accounts or live messages are required. Update tests simulate checksum failures, swaps and rollback. CI runs these checks on macOS.
+
+## Verify a real window
+
+For an optional read-only integration check, use the installed build. Leave one English Clock window open behind Terminal. Keep Terminal in front. Run `python3 tests/background_live.py`. The script checks independent control labels, grouped results and a deliberately missing second label. It does not open apps, change tabs or grant permissions. Report the macOS version and the outcome separately from offline results.
+
+Keep native control checks in Swift and planning in Python. Validate the entire plan before acting. Return stable error codes without raw labels. Test failures as well as success. Keep send operations separate from general input and batch operations.

@@ -1,84 +1,13 @@
-DotPilot 0.2.8    |    Mac preview    |    Haitham Hamadneh
+DotPilot for Mac
 
-You need an Apple silicon Mac, your own ChatGPT dot with computer access,
-Apple Command Line Tools and Python 3.11+ with sqlite3. Setup checks SQLite
-and prepares local memory automatically. This is an unsigned
-source preview. Review it before running. No GitHub account is needed.
+Read README.md for examples and requirements.
 
-Installing with an agent? Copy this request to Claude Code or your installer:
+Installing with an assistant
+Give it the request under Get started in README.md.
 
-Install DotPilot from https://github.com/Haithamhaj/DotPilot on this Mac. Read AGENTS.md and SETUP.md. Include Chrome webview, run offline checks and verify example.org. Preserve existing tools. My ChatGPT dot will control this Mac. Give me its permission check prompt. Report blockers. Ask before installing Chrome or changing system settings.
+Installing from this folder
+Open Terminal here and run bash Start.command
+Follow SETUP.md to verify access from your assistant.
 
-Existing user? Ask your agent to follow Updates and recovery in SETUP.md.
-From a fresh checkout use bash update.sh update for versions before 0.2.6.
-
-1. Install manually
-Unzip the package. Open Terminal, type cd followed by a space, drag the
-extracted DotPilot folder into Terminal, then press Return. Run this line:
-
-    bash Start.command
-
-Read the check results. Type y and press Return to install. The first build
-can take a few minutes. If a prerequisite is missing, follow the prompt
-and run the same command again. No administrator password is required by
-DotPilot. Stop if macOS blocks execution. Do not disable security features.
-
-2. Connect
-Open ChatGPT on this Mac. In your dot settings, look for Computers and
-allow access to this Mac if you choose. Keep the Mac online and unlocked.
-If your dot lacks computer access, local tests can still run in Terminal.
-Use a clean desktop. Close private windows before testing. Your dot can
-receive on-screen text and images. Never send passwords or login codes.
-
-3. Copy one request at a time into your dot conversation
-
-A. Accessibility check (do this from the dot, even if Terminal passed)
-On my connected Mac, read ~/.codex/skills/dotpilot/SKILL.md and run only
-"$HOME/.codex/skills/dotpilot/scripts/mac" probe directly from this dot.
-Report ok, at_login_window and the receipt or error. Do not change settings.
-
-If blocked, open SETUP.md, step 3. Only approve a recognized host in
-System Settings > Privacy & Security > Accessibility. Do not automatically
-approve Terminal just because it installed DotPilot. Repeat the probe from
-the dot after approval. Test screen capture separately in step C.
-
-A2. Connection
-Read ~/.codex/skills/dotpilot/SKILL.md on my connected Mac. Use only DotPilot
-directly. Report the installed version and the version of Calculator without
-opening it. Include DP receipts. Stop if unavailable. No delegation.
-
-B. Navigation (English Clock interface)
-Use DotPilot directly on this Mac. Open Clock, select Stopwatch, verify Start
-without pressing it, then return to World Clock and verify selection. Include
-the receipt and duration. Stop if blocked.
-
-C. Live window
-Use only the DotPilot lab on this Mac. Run one fresh live change exercise for
-up to 15 seconds. Tell me which text disappeared and what appeared, the frame
-count and duration. Close the lab. No sending.
-
-D. Writing
-Use DotPilot to create a new unsaved TextEdit document. Write "Project review"
-without quotes, a blank line, then "Trial 01". Verify all three lines.
-Leave it open. Do not edit any existing document.
-
-4. Troubleshooting
-If needed, review System Settings > Privacy & Security > Accessibility and
-Screen & System Audio Recording. Grant only the relevant permission to a
-recognized host when needed. Your dot and Terminal can have different access.
-If the dot cannot reach the Mac, do not grant unrelated permissions.
-For an offline check from Terminal, run:
-
-    "$HOME/.codex/skills/dotpilot/scripts/check-search"
-
-5. Feedback
-Send Haitham the macOS version, chip, test letter, elapsed time, result and
-any redacted error. Do not send personal screenshots, archives or raw logs.
-Never use real chats or external sends in this trial. Browser setup runs automatically with Chrome.
-Transcription remains optional. See SETUP.md, step 5.
-
-6. Remove
-Close the lab. In Finder press Shift-Command-G and enter ~/.codex/skills/
-Move only the dotpilot folder to Trash. Local data and archives remain in
-~/Library/Application Support/DotPilot. Review them before removing anything.
-If setup detected an existing installation, leave it intact and report it.
+Already installed
+See Updates and recovery in SETUP.md.

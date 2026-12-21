@@ -8,7 +8,7 @@
 !/scripts/
 !/scripts/mac
 !/scripts/pilot.py
-!/scripts/archive41.py
+!/scripts/archive.py
 !/tests/
 !/tests/*.py
 !/LICENSE
@@ -32,3 +32,10 @@
 !/SETUP.md
 !/scripts/update.py
 !/update.sh
+
+!/scripts/dotpilot/
+!/scripts/dotpilot/*.py
+!/.github/
+!/.github/workflows/
+!/.github/workflows/*.yml
+!/CONTRIBUTING.md

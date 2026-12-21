@@ -1,0 +1,231 @@
+"""Verify recipients and drafts before editing or submitting messages."""
+
+import json
+import time
+import hashlib
+import re
+from dotpilot.runtime import root
+from dotpilot.desktop import (
+    ax,
+    clean,
+    editable,
+    frame,
+    native,
+    norm,
+    require,
+    row,
+    short,
+    stable,
+    widget,
+)
+
+
+def verify_target(d, recipient):
+    require(recipient.strip() and len(recipient) >= 2, "Recipient required")
+    ns = d["nodes"]
+    target = norm(recipient)
+    group = [norm(n["label"]) for n in ns if n["role"] == "Group"]
+    headers = [norm(n["label"]) for n in ns if n["role"] in ("Heading", "Window")]
+    if norm(d.get("app", "")) == "whatsapp":
+        areas = [
+            n
+            for n in ns
+            if n["role"] == "Group"
+            and norm(n["label"]).startswith(
+                ("messages in chat with ", "الرسائل في الدردشة مع ")
+            )
+        ]
+        require(len(areas) == 1, "No unique active chat panel")
+        area = areas[0]
+
+        def in_panel(n, top=False):
+            if not area.get("rect") or not n.get("rect"):
+                return False
+            x, y, w, h = area["rect"]
+            a, b, c, e = n["rect"]
+            return x <= a + c / 2 < x + w and y <= b + e / 2 < y + (min(h, 110) if top else h)
+
+        titles = [
+            n
+            for n in ns
+            if n["role"] == "Button"
+            and n["parent"] == area["parent"]
+            and in_panel(n, True)
+            and norm(n["label"]) == target
+        ]
+        require(len(titles) == 1, "Active chat title does not match")
+        name = norm(area["label"])
+        if target.endswith(" (you)"):
+            selected = [n for n in ns if n.get("selected") and norm(short(n)) == target]
+            require(
+                len(selected) == 1
+                and name in ("messages in chat with you", "messages in chat with " + target),
+                "Self-chat identity not verified",
+            )
+        else:
+            require(
+                name in ("messages in chat with " + target, "الرسائل في الدردشة مع " + target),
+                "Panel recipient mismatch",
+            )
+        boxes = [
+            n
+            for n in ns
+            if n["role"] == "TextArea"
+            and n["parent"] == area["parent"]
+            and in_panel(n)
+            and not n.get("search")
+        ]
+        require(len(boxes) == 1, "No unique message composer")
+        return boxes[0]
+    require(
+        target in headers
+        or any(
+            g in ["messages in chat with " + target, "الرسائل في الدردشة مع " + target]
+            for g in group
+        ),
+        "Active recipient not verified",
+    )
+
+
+def bound(d, recipient, n):
+    box = verify_target(d, recipient)
+    require(box is None or box == n, "Not the verified message composer")
+
+
+def checkdraft(app, token, recipient):
+    expected = editable(True)
+    w = frame(app)
+    for _ in range(2):
+        d = stable(app)
+        n = widget(d, token)
+        bound(d, recipient, n)
+        require(
+            n["role"] in ("TextField", "TextArea")
+            and n.get("focused")
+            and not n.get("search")
+            and not re.search(r"search|بحث", n["label"], re.I),
+            "Not a focused composer",
+        )
+        require(n.get("content") == expected, "Draft changed. Do not retry")
+        require(frame(app)["ref"] == w["ref"], "Window changed")
+    return dict(verified=True, scope="draft_only", submitted=False)
+
+
+def edit_control(op, app, w, args):
+    d = stable(app)
+    n = widget(d, args[1])
+    if op == "read":
+        result = {
+            k: n[k]
+            for k in ("label", "role", "url", "focused", "selected", "search", "level")
+            if k in n
+        }
+        if n.get("rect"):
+            x, y, b, h = n["rect"]
+            result["center"] = [
+                round(x + b / 2 - w["rect"][0]),
+                round(y + h / 2 - w["rect"][1]),
+            ]
+        return result
+    if op == "select":
+        require(n["role"] in ("Row", "Cell", "Tab", "RadioButton"), "Not selectable")
+        require(
+            ax(d["pid"], n["id"], n["label"], n["role"], "select").get("status") == 0,
+            "Failed selection",
+        )
+        return {"selected": True}
+    require(n["role"] in ("TextArea", "TextField", "ComboBox"), "Not editable")
+    if op in ("draft", "send"):
+        bound(d, args[2], n)
+    if op == "send":
+        require(
+            len(args) == 4 and args[3] == "--user-authorized",
+            "Explicit send authorization required",
+        )
+        s = editable(True)
+        require(
+            n.get("focused")
+            and not n.get("search")
+            and not re.search(r"search|بحث", n["label"], re.I),
+            "Composer not focused",
+        )
+        require(s == n.get("content", "") and s.strip(), "Exact draft mismatch")
+        now = stable(app)
+        current = widget(now, args[1])
+        bound(now, args[2], current)
+        require(current.get("focused") and current.get("content") == s, "Composer changed")
+        require(
+            "\n" not in s or current["role"] == "TextArea", "Multiline requires a text area"
+        )
+        import fcntl
+
+        with (root / "dotpilot-send.lock").open("a+") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            key = hashlib.sha256(json.dumps([app, args[2], s]).encode()).hexdigest()
+            lock.seek(0)
+            require(
+                not any(
+                    line.split()[-1:] == [key] and time.time() - float(line.split()[0]) < 180
+                    for line in lock
+                    if len(line.split()) == 2
+                ),
+                "Duplicate blocked. Inspect delivery first.",
+            )
+            lock.seek(0)
+            recent = [
+                line
+                for line in lock
+                if len(line.split()) == 2 and time.time() - float(line.split()[0]) < 180
+            ]
+            lock.seek(0)
+            lock.truncate()
+            lock.writelines(recent)
+            lock.write(str(time.time()) + " " + key + chr(10))
+            lock.flush()
+            result = native(app, w, "key", "return")
+            time.sleep(0.36)
+            result["delivery"] = "unverified; inspect conversation; do not resend"
+            if result["front"] == clean(d["app"]):
+                observed = stable(app)
+                result["composer_cleared"] = any(
+                    x["role"] == n["role"] and not x.get("content") and x.get("focused")
+                    for x in observed["nodes"]
+                )
+            return result
+    require(
+        ax(d["pid"], n["id"], n["label"], n["role"], "focus").get("status") == 0, "Focus failed"
+    )
+    time.sleep(0.16)
+    after = stable(app)
+    f = next(
+        (
+            x
+            for x in after["nodes"]
+            if x["id"] == n["id"] and x.get("focused") and x["role"] == n["role"]
+        ),
+        None,
+    )
+    require(f, "Could not verify field")
+    if op == "focus":
+        return row(after, f)
+    if op == "draft":
+        bound(after, args[2], f)
+        require(
+            not f.get("search") and not re.search(r"search|بحث", f["label"], re.I),
+            "Search field",
+        )
+    require(not f.get("content"), "Existing text: not overwriting")
+    s = editable(op == "draft")
+    if op == "draft":
+        current = stable(app)
+        fresh = widget(current, row(after, f)[0])
+        bound(current, args[2], fresh)
+        require(fresh.get("focused") and not fresh.get("content"), "Composer changed")
+        require("\n" not in s or fresh["role"] == "TextArea", "Multiline requires a text area")
+    native(app, w, "type", data=s.encode())
+    out = stable(app)
+    actual = next((x for x in out["nodes"] if x.get("focused") and x["id"] == f["id"]), {})
+    if op == "draft":
+        bound(out, args[2], actual)
+    require(actual.get("content") == s, "Text not verified; inspect before retrying")
+    return dict(typed=True, verified=True, token=row(out, actual)[0], submitted=False)
