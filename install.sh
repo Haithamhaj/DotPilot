@@ -17,7 +17,7 @@ trap 'rm -rf "$stage"' EXIT
 mkdir "$stage/scripts"
 cp -R notices "$stage/"
 cp SKILL.md REFERENCE.md SETUP.md "$stage/"
-cp scripts/{pilot.py,archive41.py,actions.py,mac,browser.py,lab.py,lab,check-search} "$stage/scripts/"
+cp scripts/{pilot.py,update.py,archive41.py,actions.py,mac,browser.py,lab.py,lab,check-search} "$stage/scripts/"
 printf '%s\n' "$python" > "$stage/scripts/python-path"
 chmod 700 "$stage/scripts/mac" "$stage/scripts/lab" "$stage/scripts/check-search"
 cp tests/guards.py "$stage/scripts/guards.py"

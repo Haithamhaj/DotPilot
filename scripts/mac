@@ -1,4 +1,7 @@
 #!/bin/sh
 set -eu
 here=$(CDPATH= cd "$(dirname "$0")" && pwd)
+case "${1:-}" in
+  check-update|update|rollback) exec "$(cat "$here/python-path")" -I "$here/update.py" "$@" ;;
+esac
 exec "$(cat "$here/python-path")" -I "$here/pilot.py" "$@"

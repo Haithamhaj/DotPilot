@@ -2,6 +2,29 @@
 
 **Installing is not controlling.** If Claude Code installs from Terminal but a ChatGPT dot will operate the Mac, run the control check from the dot. A successful Terminal check only establishes access through that launch path.
 
+## Updates and recovery
+
+Run only on the intended Mac while DotPilot and the lab are idle. Use a fresh checkout of the official repository for older installs. No sudo or background agent. If the user has edited the installed code, explain that edits remain in the backup and are not merged.
+
+For versions before 0.2.6 run these commands from the new source folder. Do not run install.sh over a previous install.
+
+```sh
+bash update.sh check-update
+bash update.sh update
+```
+
+Starting with 0.2.6 use the installed commands directly.
+
+```sh
+M="$HOME/.codex/skills/dotpilot/scripts/mac"
+"$M" check-update
+"$M" update
+```
+
+Run update only on request. It checks the official GitHub releases, including numbered previews, verifies the ZIP against GitHub's SHA-256 digest, and builds the core in a temporary home. It tests before and after swapping code. Existing browser dependencies are reused. It does not install missing add-ons or change permissions. If the final checks fail it swaps back. Verify the returned version and backup path. Re-read the installed SKILL.md after a change.
+
+For an explicitly requested downgrade, run `"$M" rollback` or `bash update.sh rollback` from the current source folder. Rollback works offline with a tested older backup. It restores code, not a snapshot of personal data. After returning to a version before 0.2.6 use the source-folder commands next time. Backups stay under `~/Library/Application Support/DotPilot/update-backups`. Treat backups as private. Do not manually delete the active installation if an update fails.
+
 ## 1. Install DotPilot with browsing
 
 Use the intended Mac and its signed-in user. Confirm which app or agent will operate DotPilot. Do not install in a cloud shell, use sudo or change HOME. Review install.sh, install-browser.sh, browser-pins.txt and notices/ first. The default install downloads web dependencies. Use bash install.sh --core-only only if the user wants to skip web setup. From the extracted project folder run:

@@ -1,9 +1,15 @@
 # DotPilot
 
-**Local Mac controls for a connected ChatGPT dot** · v0.2.5 preview
+**Local Mac controls for a connected ChatGPT dot** · v0.2.6 preview
 Created by **Haitham Hamadneh**, with development assistance from OpenAI Codex.
 
 Ask your dot to open Clock, select Stopwatch and check that Start is visible. DotPilot gives it a local command for each action and a way to inspect the result. The dot plans the steps. This independent project is unaffiliated with OpenAI or Apple.
+
+## Already installed? Ask your agent to update
+
+> Update my installed DotPilot from https://github.com/Haithamhaj/DotPilot. Read SETUP.md in a fresh checkout. Preserve my local data. If my version predates 0.2.6 use bash update.sh update from the checkout. Verify the installed version and report the backup path.
+
+From 0.2.6 onward use `~/.codex/skills/dotpilot/scripts/mac check-update`, then `mac update` or `mac rollback` with the same full path. See [updates and recovery](SETUP.md#updates-and-recovery).
 
 ## Installing with Claude Code or another agent?
 
