@@ -620,7 +620,7 @@ def capabilities():
                 if r.get('op')=='globalsearch':
                     latest={k:r.get(k) for k in ('receipt','utc','ok','evidence')}
     return dict(installed=next(line for line in (folder.parent/'SKILL.md').read_text().splitlines() if line.startswith('# DotPilot ')),
-        helpers={name:os.access(folder/name,os.X_OK) for name in ('driver','navhit25','visual27','sidebar33','media41','live31')},
+        helpers={name:os.access(folder/name,os.X_OK) for name in ('driver','navhit25','visual27','sidebar33','media41','live31','background')},
         web_environment=(root/'web/env/bin/python').is_file(),memory_initialized=(root/'execution-memory/steps.sqlite3').is_file(),
         offline=offline,latest_lab_live=latest_lab,latest_watch=latest_watch,
         transcription=dict(ffmpeg=bool(audio_tool('ffmpeg')),whisper=bool(audio_tool('whisper-cli')),model=(root/'small.bin').is_file()),
@@ -880,7 +880,29 @@ def live_wait(app,mode,seconds):
         result.update(appeared=new[:8],disappeared=gone[:8],evidence='stable_label_delta' if new or gone else 'pixels_only')
     return result
 
+def background(op,app,label):
+    paths=apps()
+    require(app in paths and label.isprintable() and 0<len(label.strip())<=95,'Expected allowed app and short control label')
+    tab=op=='background-tab'
+    if tab:
+        require(app=='Clock' and label in ('World Clock','Stopwatch'),'Only Clock World Clock or Stopwatch')
+    cmd=[Path(driver).with_name('background'),paths[app],label]
+    if tab:cmd.append('clock-tab')
+    started=time.monotonic()
+    verified=False
+    try:
+        cp=subprocess.run(cmd,capture_output=True,timeout=9)
+        result=json.loads(cp.stdout)
+        require(cp.returncode==0 and result.get('verified') is True,result.get('error','Inspect before retry'))
+        verified=True
+        return result
+    finally:
+        record_batch(app,[op],verified,started)
+
 def main(op,*args):
+    if op in ('background','background-tab'):
+        require(len(args)==2,'Expected APP LABEL')
+        return background(op,*args)
     if op=='capabilities':return capabilities()
     if op=='webview':return web_read()
     if op=='watch':
@@ -1037,7 +1059,7 @@ if __name__=='__main__':
     except Exception as e:
         if isinstance(e,SearchFailure):stage=e.stage
         ok=False;result=str(e) if isinstance(e,ValueError) else type(e).__name__
-    item=dict(receipt='DP-'+uuid.uuid4().hex[:12],utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),op=op if op in 'webview capabilities capture-test watch batch document info datehint probe apps open list assist look locate navigate dismiss read press search scroll frame windows panes raise shot ocr focus select write target chatrow chatsearch globalsearch archive transcript flow checkdraft draft send key type move mark note box arrow click double right wheel drag'.split() else 'unknown',ok=ok)
+    item=dict(receipt='DP-'+uuid.uuid4().hex[:12],utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),op=op if op in 'background background-tab webview capabilities capture-test watch batch document info datehint probe apps open list assist look locate navigate dismiss read press search scroll frame windows panes raise shot ocr focus select write target chatrow chatsearch globalsearch archive transcript flow checkdraft draft send key type move mark note box arrow click double right wheel drag'.split() else 'unknown',ok=ok)
     item['elapsed_ms']=round((time.monotonic()-started)*1000)
     if op=='watch' and ok:item.update(event=result.get('event'),frames=result.get('frames'))
     if op=='navigate' and ok:item['label_evidence']=result.get('label_evidence','unavailable')

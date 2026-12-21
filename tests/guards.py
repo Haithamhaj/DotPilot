@@ -11,6 +11,11 @@ def refuses(fn, *args):
         return
     raise AssertionError("Expected refusal")
 
+refuses(pilot["main"],"background-tab","Calculator","7")
+refuses(pilot["main"],"background-tab","Clock","Start")
+refuses(pilot["main"],"background","Terminal","Button")
+print("PASS background app and tab restrictions")
+
 area = dict(role="Group", label="Messages in chat with Example", parent=1, rect=[0,0,600,600])
 title = dict(role="Button", label="Example", parent=1, rect=[10,10,100,30])
 field = dict(role="TextArea", label="", parent=1, rect=[10,500,500,70])

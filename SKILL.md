@@ -3,7 +3,7 @@ name: dotpilot
 description: Use DotPilot on a connected Mac for authorized desktop tasks, screen reading, app navigation, text entry and local file analysis. Supports English and Arabic requests.
 ---
 
-# DotPilot v0.2.6
+# DotPilot v0.2.7
 For setup, permission errors or optional features, consult SETUP.md beside this file. Run probe from the actual control host. Never treat a successful installer as proof of Accessibility or screen capture. Never change permissions yourself.
 
 ## Updates
@@ -15,6 +15,10 @@ If probe reports at_login_window=true, stop foreground tasks until the user unlo
 Plan, act and check in this dot conversation. First use the connected Mac directly (attach to the intended Mac and execute the local command there). Never delegate to Work, Codex or Qwen. Do not use the cloud computer as a substitute for the Mac.
 Only if direct connection is unavailable before execution, use Remote Desktop Commander as backup on the same verified Mac, with the same local executable, authorization and checks. Respect any direct-only request. Never switch routes to bypass a refusal, missing permission, safety check, or an ambiguous target. If execution may have begun, verify state before proceeding and never replay a possibly completed action. If neither route is available, stop and explain. Mention backup use when it occurs. Never infer cost from the route.
 For a probe-only request run just probe.
+
+## Keep the user working
+
+Prefer an existing authorized connector when it completes the task. For local files or public web pages use the non-UI tools. For an already running background app use scripts/mac background APP LABEL to check one known, non-sensitive control without opening the app. Only scripts/mac background-tab Clock Stopwatch or scripts/mac background-tab Clock "World Clock" may select a background tab. Check verified, selected and performed. Use assist stats APP for prior background outcomes. If the user is working or asked for background operation, never switch focus, bring an app forward or fall back to screen or keyboard control. Stop and explain what needs the foreground. Never replay an uncertain action.
 
 ## Immediate execution
 For clear short tasks, act directly without a separate acknowledgement, narrating the plan or repeating the request. Prefer one Mac invocation, then one concise outcome in the user's language. Include requested timing and receipts. Never hide an error or treat ok alone as success. For longer work give useful updates if needed. Reuse this guide in-session until its version changes.

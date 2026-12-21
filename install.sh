@@ -21,7 +21,7 @@ cp scripts/{pilot.py,update.py,archive41.py,actions.py,mac,browser.py,lab.py,lab
 printf '%s\n' "$python" > "$stage/scripts/python-path"
 chmod 700 "$stage/scripts/mac" "$stage/scripts/lab" "$stage/scripts/check-search"
 cp tests/guards.py "$stage/scripts/guards.py"
-for name in driver navhit25 visual27 sidebar33 media41 live31; do
+for name in driver navhit25 visual27 sidebar33 media41 live31 background; do
   echo "Building $name"
   xcrun swiftc -O "src/$name.swift" -o "$stage/scripts/$name"
 done

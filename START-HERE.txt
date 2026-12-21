@@ -1,4 +1,4 @@
-DotPilot 0.2.6    |    Mac preview    |    Haitham Hamadneh
+DotPilot 0.2.7    |    Mac preview    |    Haitham Hamadneh
 
 You need an Apple silicon Mac, your own ChatGPT dot with computer access,
 Apple Command Line Tools and Python 3.11+ with sqlite3. Setup checks SQLite
