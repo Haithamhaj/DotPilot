@@ -185,7 +185,15 @@ def batch(api, plan, *, inspect_group=background_checks):
             elif op == "info":
                 step.update(result=info(api, arg), route="bundle")
             elif op == "open":
-                main("open", arg)
+                known = (
+                    idx + 1 < len(plan) and "tab" in plan[idx + 1]
+                    and "familiar_tab" in api and api["familiar_tab"](arg)
+                    and api["same"](api["front"](), api["apps"]()[arg])
+                )
+                if known:
+                    step["memory_used"] = True
+                else:
+                    main("open", arg)
                 app = arg
                 first = api["frame"](app)
                 if "id" in first and "pid" in first:
@@ -199,9 +207,10 @@ def batch(api, plan, *, inspect_group=background_checks):
                         check(api["frame"](app)["ref"] == settled["ref"], "focus_changed")
                     first = settled
                 window = first["ref"]
-                step.update(route="workspace")
+                step.update(route="already_front" if known else "workspace")
             else:
                 check(window is not None, "missing_open")
+                lookup_started = time.monotonic()
                 if snapshot is None:
                     snapshot = api["stable"](app)
                 state = snapshot
@@ -294,6 +303,10 @@ def batch(api, plan, *, inspect_group=background_checks):
                                 step["evidence"] = "interface_changed"
                     if op == "find":
                         step["selected"] = bool(target.get("selected"))
+                        step["role"] = target["role"]
+                        step["pressable"] = bool(target.get("press"))
+                        if isinstance(target.get("enabled"), bool):
+                            step["enabled"] = target["enabled"]
                 if (
                     snapshot is None
                     or idx + 1 == len(plan)
@@ -301,6 +314,10 @@ def batch(api, plan, *, inspect_group=background_checks):
                 ):
                     check(api["frame"](app)["ref"] == window, "focus_changed")
             step["verified"] = True
+            if op in ("tab", "find") and "observed_lookup" in api:
+                role = "Tab" if op == "tab" else target["role"] if target else "StaticText"
+                route = "controls" if target else "visual"
+                step["learned"] = api["observed_lookup"](app, role, lookup_started, route)
         except BackgroundFailure as exc:
             step["reason"] = str(exc)
             if exc.offset is not None:

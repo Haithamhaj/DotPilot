@@ -442,7 +442,10 @@ func walk(_ e: AXUIElement, _ depth: Int, _ parent: Int) {
       rec["url"] = String(u.absoluteString.prefix(500))
     }
     if role == "Slider" { rec["level"] = attr(e, "AXValue") as? Double ?? -1 }
-    if acts.contains("AXPress") { rec["press"] = true }
+    if acts.contains("AXPress") {
+      rec["press"] = true
+      if let enabled = attr(e, "AXEnabled") as? Bool { rec["enabled"] = enabled }
+    }
     if attr(e, "AXSelected") as? Bool == true
       || (role == "RadioButton" && (attr(e, "AXValue") as? NSNumber)?.intValue == 1)
     {

@@ -57,11 +57,10 @@ def verify_target(d, recipient):
         name = norm(area["label"])
         if target.endswith(" (you)"):
             selected = [n for n in ns if n.get("selected") and norm(short(n)) == target]
-            require(
-                len(selected) == 1
-                and name in ("messages in chat with you", "messages in chat with " + target),
-                "Self-chat identity not verified",
-            )
+            require(name in ("messages in chat with you", "messages in chat with " + target),
+                    "Self-chat panel mismatch")
+            require(selected, "Self-chat selection missing")
+            require(len(selected) == 1, "Self-chat selection ambiguous")
         else:
             require(
                 name in ("messages in chat with " + target, "الرسائل في الدردشة مع " + target),

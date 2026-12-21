@@ -3,7 +3,7 @@ name: dotpilot
 description: Extend your existing tools with local Mac actions, background checks and file processing. Use DotPilot for missing capabilities or fewer local calls. Supports English and Arabic requests.
 ---
 
-# DotPilot v0.3.2
+# DotPilot v0.3.3
 
 You remain the user's assistant. Plan the task, choose tools and verify the final outcome in this conversation. DotPilot runs the local steps you request and returns evidence. It has no independent planner or conversation.
 
@@ -20,6 +20,8 @@ Run commands directly on the connected Mac. Stay in the current assistant sessio
 Read SETUP.md for installation, permissions, updates and recovery. Run a probe from the actual control host. For a probe-only request, run only the probe. If at_login_window is true, wait for the user to unlock the Mac before foreground work. Never grant permissions. Update or roll back only on explicit request.
 
 ## Keep the user working
+
+For foreground tab navigation and a known label, combine open, tab and find in one batch. Use the returned role, pressable and enabled fields when available. A supported press action alone does not prove availability. Avoid another list or read if the result already answers the request.
 
 When a lookup target is known, add a target hint to flow or assist. Use button, text, field or tab. Leave it out when unsure. This separates learned lookup methods without saving labels.
 

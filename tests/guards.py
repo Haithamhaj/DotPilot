@@ -380,3 +380,66 @@ assert pilot["chat_failure"](
     "Click performed, navigation unverified: New chat still visible"
 ) == "after_click_picker_still_visible"
 print("PASS contact selection diagnostics and redaction")
+
+from dotpilot import controls, memory
+from tempfile import TemporaryDirectory
+
+def check_learned_tab():
+    calls = []
+    node = dict(role="RadioButton", label="Timer", selected=True, press=True)
+    start = dict(role="Button", label="Start", press=True, enabled=False)
+    api = dict(
+        apps=lambda: {"Demo": "/demo"}, main=lambda *a: calls.append(a),
+        front=lambda: "/demo", same=lambda a, b: a == b,
+        frame=lambda app: {"ref": "stable"}, norm=desktop.norm,
+        stable=lambda app: {"nodes": [node, start]},
+        familiar_tab=memory.familiar_tab, observed_lookup=memory.observed_lookup,
+    )
+    plan = [{"open": "Demo"}, {"tab": "Timer"}, {"find": "Start"}]
+    with TemporaryDirectory() as tmp, patch.object(memory, "root", Path(tmp)):
+        first = batch(api, plan)
+        assert first["verified"] and first["steps"][1]["learned"]
+        assert first["steps"][2]["enabled"] is False
+        second = batch(api, plan)
+        assert second["verified"] and second["steps"][0]["memory_used"]
+        assert calls == [("open", "Demo")]
+        api["front"] = lambda: "/different"
+        assert batch(api, plan)["verified"] and len(calls) == 2
+        api["front"] = lambda: "/demo"
+        api["stable"] = lambda app: {"nodes": [node, start, start]}
+        assert batch(api, plan)["steps"][-1]["reason"] == "ambiguous"
+        with sqlite3.connect(Path(tmp) / "execution-memory/steps.sqlite3") as db:
+            assert not any("Start" in line or "Timer" in line for line in db.iterdump())
+            assert db.execute("select count(*) from trials where kind='navigation:button'").fetchone()[0] == 3
+    print("PASS automatic lookup memory, foreground shortcut, live ambiguity and redaction")
+
+
+def check_self_selection():
+    name = "Example (You)"
+    panel = dict(area, label="Messages in chat with \u200eYou")
+    header = dict(title, label=name)
+    selected = dict(role="StaticText", label=name + " Double tap", selected=True)
+    base = dict(pid=5, bundle_id="net.whatsapp.WhatsApp", nodes=[panel, header, dict(field, id=8)])
+    good = dict(base, nodes=base["nodes"] + [selected])
+    verify = lambda: controls.foreground("target", ["WhatsApp", name])
+    with patch.object(controls, "frame", return_value={"ref": "one"}), patch.object(
+        controls, "stable", side_effect=[base, good]
+    ), patch.object(controls.time, "sleep"):
+        assert verify()["verified"]
+    with patch.object(controls, "frame", side_effect=[{"ref":"one"}, {"ref":"two"}]), patch.object(
+        controls, "stable", side_effect=[base, good]
+    ), patch.object(controls.time, "sleep"):
+        refuses(verify)
+    for bad in [dict(base, nodes=good["nodes"] + [selected]),
+                dict(base, nodes=[dict(panel, label="Messages in chat with Other"), header, field, selected])]:
+        with patch.object(controls, "frame", return_value={"ref":"one"}), patch.object(
+            controls, "stable", return_value=bad
+        ) as read:
+            refuses(verify)
+            read.assert_called_once()
+    refuses(messaging.verify_target, base, name)
+    print("PASS delayed self selection, changed focus, duplicate selection and mismatched panel")
+
+
+check_learned_tab()
+check_self_selection()

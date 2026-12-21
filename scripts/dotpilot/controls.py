@@ -1,5 +1,7 @@
 """Dispatch commands tied to the current foreground window."""
 
+import time
+
 from dotpilot.desktop import (
     capture,
     editable,
@@ -20,7 +22,19 @@ def foreground(op, args):
     w = frame(app)
     if op == "target":
         d = stable(app)
-        box = verify_target(d, args[1])
+        try:
+            box = verify_target(d, args[1])
+        except ValueError as exc:
+            if str(exc) != "Self-chat selection missing":
+                raise
+            # A delayed sidebar selection can settle after navigation. Read only.
+            time.sleep(0.25)
+            require(frame(app)["ref"] == w["ref"], "Focus changed")
+            fresh = stable(app)
+            require(fresh["pid"] == d["pid"], "Focus changed")
+            box = verify_target(fresh, args[1])
+            require(frame(app)["ref"] == w["ref"], "Focus changed")
+            d = fresh
         require(box is not None, "No verified composer")
         return dict(
             verified=True,

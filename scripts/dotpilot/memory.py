@@ -128,6 +128,44 @@ def record_batch(app, steps, ok, started):
     return True
 
 
+def observed_lookup(app, role, started, route="controls"):
+    """Record a unique observed label, never its text or an action to replay."""
+    hint = {"Tab": "tab", "RadioButton": "tab", "Button": "button",
+            "StaticText": "text", "Heading": "text", "TextField": "field",
+            "TextArea": "field"}.get(role)
+    if not hint:
+        return False
+    try:
+        base = root / "execution-memory"
+        base.mkdir(mode=0o700, parents=True, exist_ok=True)
+        db = sqlite3.connect(base / "steps.sqlite3", timeout=0.1)
+        try:
+            prepare_learning(db)
+            remember(db, app, lookup_kind("navigation", hint), route, True, started)
+        finally:
+            db.close()
+        return True
+    except (sqlite3.Error, OSError):
+        return False
+
+
+def familiar_tab(app):
+    """Prior success can skip a redundant launch check, never the live tab check."""
+    path = root / "execution-memory/steps.sqlite3"
+    try:
+        db = sqlite3.connect(path.as_uri() + "?mode=ro", uri=True, timeout=0.1)
+        try:
+            return db.execute(
+                "select 1 from routes where app=? and kind='navigation:tab' "
+                "and route='controls' and updated>=?",
+                (app, int(time.time()) - 30 * 86400),
+            ).fetchone() is not None
+        finally:
+            db.close()
+    except (sqlite3.Error, OSError):
+        return False
+
+
 def stats(db, app):
     def rows(sql):
         return [dict(r) for r in db.execute(sql, (app,))]

@@ -31,7 +31,7 @@ from dotpilot.desktop import (
 )
 from dotpilot.flow import flow
 from dotpilot.media import capabilities, transcript, web_read
-from dotpilot.memory import assist, ordered_routes, record_batch, remember
+from dotpilot.memory import assist, familiar_tab, observed_lookup, ordered_routes, record_batch, remember
 from dotpilot.messaging import bound, checkdraft, verify_target
 from dotpilot.monitor import background, live_wait
 from dotpilot.navigation import navigation
@@ -53,6 +53,8 @@ def services():
         native=native,
         norm=norm,
         record_batch=record_batch,
+        observed_lookup=observed_lookup,
+        familiar_tab=familiar_tab,
         root=root,
         row=row,
         same=same,
@@ -201,7 +203,10 @@ CHAT_FAILURES = {
     "Window geometry mismatch": "window_mismatch",
     "No unique active chat panel": "panel_not_unique",
     "Active chat title does not match": "title_mismatch",
-    "Self-chat identity not verified": "self_unverified",
+    "Self-chat selection missing": "self_selection_missing",
+    "Self-chat selection ambiguous": "self_selection_ambiguous",
+    "Self-chat panel mismatch": "self_panel_mismatch",
+    "Focus changed": "focus_changed",
     "Panel recipient mismatch": "panel_mismatch",
     "No unique message composer": "composer_not_unique",
     "Unverified recipient panel": "panel_unverified",
@@ -241,6 +246,9 @@ if __name__ == "__main__":
     item["elapsed_ms"] = round((time.monotonic() - started) * 1000)
     if not ok and op in ("chatrow", "target"):
         item["reason"] = chat_failure(result)
+    if ok and op == "list" and len(sys.argv) == 4 and len(result) == 1:
+        if norm(sys.argv[3]) and norm(result[0][2]) == norm(sys.argv[3]):
+            item["learned"] = observed_lookup(sys.argv[2], result[0][1], started)
     if op == "watch" and ok:
         item.update(event=result.get("event"), frames=result.get("frames"))
     if op == "navigate" and ok:
@@ -250,7 +258,7 @@ if __name__ == "__main__":
             {
                 k: v
                 for k, v in step.items()
-                if k in ("op", "route", "verified", "reason", "failed_step")
+                if k in ("op", "route", "verified", "reason", "failed_step", "learned", "memory_used")
             }
             for step in result["steps"]
         ]
