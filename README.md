@@ -1,6 +1,6 @@
 # DotPilot
 
-**Local Mac controls for a connected ChatGPT dot** · v0.2.7 preview
+**Local Mac controls for a connected ChatGPT dot** · v0.2.8 preview
 Created by **Haitham Hamadneh**, with development assistance from OpenAI Codex.
 
 Ask your dot to open Clock, select Stopwatch and check that Start is visible. DotPilot gives it a local command for each action and a way to inspect the result. The dot plans the steps. This independent project is unaffiliated with OpenAI or Apple.
@@ -26,6 +26,20 @@ Give your agent this prompt:
 ## Background controls (experimental)
 
 Keep using your current app while checking a known control in another running Mac app. Try `~/.codex/skills/dotpilot/scripts/mac background Calculator 7` with one standard Calculator window behind your active window. Only the label match and diagnostic details are returned. Requires Accessibility. No screen capture or new service.
+
+### Check several controls in one call
+
+Ask your agent to check the Clock and Calculator versions and tell you which Clock tab is selected. With an English Clock window open in the background, the agent can run this read-only example.
+
+```sh
+~/.codex/skills/dotpilot/scripts/mac batch <<'JSON'
+[{"info":"Clock"},{"background":["Clock","World Clock"]},{"background":["Clock","Stopwatch"]},{"info":"Calculator"}]
+JSON
+```
+
+Combine up to 16 version and background checks. Adjacent labels in the same app share two accessibility observations. A missing or ambiguous label stops the group. Check each returned step in order. A missing `selected` field means selection is unknown. These plans cannot include typing, clicks or tab changes.
+
+Use the agent’s connected tools for supported tasks, including an existing signed-in browser tab. DotPilot’s isolated webview remains for public pages only.
 
 For English Clock, `mac background-tab Clock Stopwatch` selects the tab without starting the timer. Use `mac background-tab Clock "World Clock"` to select World Clock. These are the only background changes supported. Other apps may hide their controls. No general background typing, sending or automated foreground takeover.
 

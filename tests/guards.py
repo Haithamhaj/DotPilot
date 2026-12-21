@@ -139,3 +139,32 @@ with tempfile.TemporaryDirectory() as scratch:
     assert not any(assist("stats","First").values())
     assert assist("stats","Second")["methods"]
 print("PASS automatic learning, shared routes, fallback, latency, ambiguity, redaction and forget")
+
+# No real applications or native controls in this test.
+def test_background_batch():
+    seen = []
+    def simulate(api, app, labels):
+        seen.append((app, list(labels)))
+        return dict(verified=True, owner=7 if app=="Demo" else 9,
+                    checks=[dict(role="AXRadioButton",selected=i==0) for i in range(len(labels))])
+    code = batch.__globals__
+    original = code["background_checks"]
+    code["background_checks"] = simulate
+    try:
+        pair = [{"background":["Demo",key]} for key in ("First","Second")]
+        for bad in ({"open":"Demo"},{"send":"X"},{"background-tab":["Clock","Stopwatch"]},
+                    {"background":["Terminal","X"]},{"background":["Demo",""]},{"background":"abc"}):
+            refuses(batch,fake,pair+[bad])
+        assert not seen
+        result=batch(fake,pair)
+        assert seen==[("Demo",["First","Second"])]
+        assert result["verified"] and [r["selected"] for r in result["steps"]]==[True,False]
+        result=batch(fake,pair+[{"background":["Calculator","7"]}]+pair)
+        assert result["stop"] and result["steps"][-1]["reason"]=="focus_changed" and len(seen)==3
+        code["background_checks"] = lambda *_: dict(verified=True,owner=7,checks=[])
+        result=batch(fake,pair)
+        assert result["stop"] and len(result["steps"])==1 and not result["verified"]
+    finally:
+        code["background_checks"] = original
+test_background_batch()
+print("PASS grouped background checks, prevalidation, focus changes and incomplete evidence")

@@ -1,4 +1,4 @@
-## Mac connection order
+## Mac connection order for local steps only
 If probe reports at_login_window=true, stop foreground tasks until the user unlocks the Mac. Local metadata checks can still run.
 Plan, act and check in this dot conversation. First use the connected Mac directly (attach to the intended Mac and execute the local command there). Never delegate to Work, Codex or Qwen. Do not use the cloud computer as a substitute for the Mac.
 Only if direct connection is unavailable before execution, use Remote Desktop Commander as backup on the same verified Mac, with the same local executable, authorization and checks. Respect any direct-only request. Never switch routes to bypass a refusal, missing permission, safety check, or an ambiguous target. If execution may have begun, verify state before proceeding and never replay a possibly completed action. If neither route is available, stop and explain. Mention backup use when it occurs. Never infer cost from the route.
@@ -53,7 +53,9 @@ For public pages use webview with a single UTF-8 JSON object on stdin, for examp
 
 Use background APP LABEL for a single exact button, tab, radio button or checkbox label. A success establishes presence only. Expected conditions are one running instance in the background, one accessible window and a unique control stable across two checks. No screenshot, clipboard, keyboard events or arbitrary clicks. Do not pass names, private content or text to enter. No label is kept in execution memory. A miss does not prove absence.
 
-Use background-tab Clock "World Clock" or background-tab Clock Stopwatch only when the corresponding tab change was requested. It checks current selection, skips an already selected tab and verifies the result. An error after the action is not a reason to retry. The tool samples focus and pointer position. It cannot guarantee no transient changes. Background typing and messaging are unsupported. For a blocked action wait for foreground handoff. Background results and times appear under assist stats APP as operation patterns.
+Use background-tab Clock "World Clock" or background-tab Clock Stopwatch only when the corresponding tab change was requested. It checks current selection, skips an already selected tab and verifies the result. An error after the action is not a reason to retry. The tool samples focus and pointer position. It cannot guarantee no transient changes. The local background commands do not support typing or messaging. A connected browser is a separate route subject to the same authorization and verification requirements. For a blocked action wait for foreground handoff. Background results and times appear under assist stats APP as operation patterns.
+
+For two or more background checks, use ONE scripts/mac batch with a JSON array on stdin. Combine {"info":"APP"} for installed version and {"background":["APP","LABEL"]} for an exact benign control in an already running background app. Use 1–16 steps in request order, no other operations in that plan. Report by step index. Only verified steps count. Missing selected means unknown. Stop on failure or focus change. Do not retry, activate apps or assume an unverified control is absent.
 
 ## Local execution memory
 

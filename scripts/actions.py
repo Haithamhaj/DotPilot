@@ -1,6 +1,7 @@
 """Local, bounded operations. No arbitrary commands in a batch."""
 import json
 import plistlib
+import subprocess
 import time
 import re
 import sys
@@ -35,14 +36,23 @@ def document(api, app, ref):
 
 def validate(plan, apps):
     check(isinstance(plan,list) and 1 <= len(plan) <= 16, "Expected 1-16 steps")
+    background = any(isinstance(item, dict) and "background" in item for item in plan)
     for step in plan:
         check(isinstance(step,dict) and len(step)==1,"One action per step")
         op,arg = next(iter(step.items()))
+        if background:
+            check(op in ("info", "background"), "Cannot mix background checks with foreground actions")
+            if op == "background":
+                check(isinstance(arg, list) and len(arg) == 2, "Expected [APP, LABEL]")
+                name, arg = arg
+                check(isinstance(name, str) and name in apps, "Unknown or excluded application")
+                check(isinstance(arg, str) and arg.strip() and arg.isprintable() and len(arg) <= 95, "Invalid label")
+                continue
         check(op in ("open","info","find","press","tab","read"),"Unsupported step")
         check(isinstance(arg,str) and arg.strip() and arg.isprintable() and len(arg)<=95,"Invalid label")
         if op in ("open","info"):
             check(arg in apps,"Unknown or excluded application")
-    check("open" in plan[0] or "info" in plan[0],"Start with open or info")
+    check(background or "open" in plan[0] or "info" in plan[0],"Start with open or info")
 
 
 def match(api, state, label):
@@ -52,8 +62,18 @@ def match(api, state, label):
     return nodes[0] if nodes else None
 
 
+def background_checks(api, app, labels):
+    helper = Path(api["driver"]).with_name("background")
+    cmd = [str(helper), api["apps"]()[app], json.dumps(labels, ensure_ascii=False), "checks"]
+    proc = subprocess.run(cmd, capture_output=True, timeout=9)
+    check(proc.returncode == 0, "background_unverified")
+    return json.loads(proc.stdout)
+
+
 def batch(api, plan):
     validate(plan,api["apps"]())
+    owner = None
+    pending = []
     main=api["main"]
     steps=[]
     app=window=None
@@ -66,7 +86,26 @@ def batch(api, plan):
             if op not in ("find","read"):snapshot=None
             if window and op in ("open","info"):
                 check(api["frame"](app)["ref"]==window,"focus_changed")
-            if op=="info":
+            if op == "background":
+                if not pending:
+                    labels = [arg[1]]
+                    for following in plan[idx+1:]:
+                        pair = following.get("background")
+                        if pair is None or pair[0] != arg[0]:
+                            break
+                        labels.append(pair[1])
+                    evidence = background_checks(api, arg[0], labels)
+                    pending = evidence.get("checks")
+                    check(evidence.get("verified") is True and isinstance(pending,list)
+                          and len(pending)==len(labels), "background_unverified")
+                    if owner is None:
+                        owner = evidence.get("owner")
+                    check(type(owner) is int and owner>0 and evidence.get("owner")==owner, "focus_changed")
+                control = pending.pop(0)
+                step.update(route="background", role=control["role"])
+                if isinstance(control.get("selected"), bool):
+                    step["selected"] = control["selected"]
+            elif op=="info":
                 step.update(result=info(api,arg),route="bundle")
             elif op=="open":
                 main("open",arg)
@@ -141,7 +180,7 @@ def batch(api, plan):
             msg=str(e)
             step["reason"]=msg if msg in ("ambiguous","focus_changed","missing_open","no_unique_visual_match",
                 "ambiguous_read","missing_label","unsupported_press","unsupported_tab","selection_unconfirmed",
-                "change_unconfirmed") else "inspection_or_action_failed"
+                "change_unconfirmed","background_unverified") else "inspection_or_action_failed"
             return dict(verified=False,steps=steps,stop=True)
     return dict(verified=True,steps=steps)
 
@@ -155,5 +194,7 @@ def dispatch(api, op, *args):
     result=batch(api,plan)
     if 'record_batch' in api:
         app=next(iter(plan[0].values()))
+        if "background" in plan[0]:
+            app=app[0]
         result['metrics_saved']=api['record_batch'](app,['batch/'+step['op'] for step in result['steps']],result['verified'],started)
     return result

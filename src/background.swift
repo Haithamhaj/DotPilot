@@ -16,7 +16,7 @@ func front()->pid_t {ws.frontmostApplication?.processIdentifier ?? -1}
 func point()->CGPoint {CGEvent(source:nil)?.location ?? .zero}
 guard AXIsProcessTrusted() else{stop("Accessibility unavailable")}
 let args=CommandLine.arguments
-guard args.count==3 || (args.count==4 && args[3]=="clock-tab") else{stop("Expected app path and label")}
+guard args.count==3 || (args.count==4 && ["clock-tab","checks"].contains(args[3])) else{stop("Expected app path and label")}
 let expected=URL(fileURLWithPath:args[1]).resolvingSymlinksInPath()
 let running=ws.runningApplications.filter{$0.bundleURL?.resolvingSymlinksInPath().path==expected.path}
 guard running.count==1,let target=running.first else{stop("Expected one running app")}
@@ -49,17 +49,38 @@ func nodes()->[AXUIElement]{
  guardState()
  return all
 }
-func lookup()->AXUIElement{
- let hits=nodes().filter{el in
-  ["AXButton","AXRadioButton","AXTab","AXCheckBox"].contains(str(el,"AXRole")) &&
-  ["AXTitle","AXDescription"].contains{str(el,$0)==args[2]}
+func lookup(_ labels:[String])->[AXUIElement] {
+ let controls=nodes().filter{["AXButton","AXRadioButton","AXTab","AXCheckBox"].contains(str($0,"AXRole"))}
+ let names=controls.map{ [str($0,"AXTitle"),str($0,"AXDescription")] }
+ return labels.map { label in
+  let hits=names.indices.filter{names[$0].contains(label)}
+  guard hits.count==1 else{stop(hits.isEmpty ? "Label not found" : "Ambiguous label")}
+  return controls[hits[0]]
  }
- guard hits.count==1 else{stop(hits.isEmpty ? "Label not found" : "Ambiguous label")}
- return hits[0]
 }
-let x=lookup()
+let grouped=args.count==4 && args[3]=="checks"
+let labels:[String]
+if grouped {
+ guard let list=try? JSONDecoder().decode([String].self,from:Data(args[2].utf8)),
+       (1...16).contains(list.count),list.allSatisfy({!$0.isEmpty && $0.count<=95}) else{stop("Invalid checks")}
+ labels=list
+} else {labels=[args[2]]}
+let initial=lookup(labels)
 usleep(120000)
-guard CFEqual(x,lookup()) else{stop("Target changed")}
+let confirmed=lookup(labels)
+guard zip(initial,confirmed).allSatisfy({CFEqual($0.0,$0.1)}) else{stop("Target changed")}
+guardState()
+if grouped {
+ let results=confirmed.map{ el -> [String:Any] in
+  let role=str(el,"AXRole")
+  var row:[String:Any]=["role":role]
+  if role=="AXRadioButton",let v=attr(el,"AXValue") as? NSNumber {row["selected"]=v.boolValue}
+  return row
+ }
+ guardState()
+ emit(["verified":true,"owner":original,"checks":results])
+}
+let x=initial[0]
 guardState()
 let value=attr(x,"AXValue") as? NSNumber
 var report:[String:Any]=["verified":true,"role":str(x,"AXRole"),"sameMouse":point()==mouse,"scope":"background_label_only"]
@@ -76,7 +97,7 @@ if args.count==4 {
   guard code == .success else{stop("Tab not confirmed. Inspect before retry")}
   usleep(350000)
   guardState()
-  let y=lookup()
+  let y=lookup(labels)[0]
   guard str(y,"AXRole")=="AXRadioButton",(attr(y,"AXValue") as? NSNumber)?.boolValue==true else{stop("Selection unconfirmed. Do not replay")}
   report["performed"]=true
   report["selected"]=true
