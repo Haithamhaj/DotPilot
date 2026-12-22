@@ -1,8 +1,10 @@
 # DotPilot
 
-**DotPilot adds local Mac tools to the AI assistant you already use.**
+**DotPilot gives your proactive personal assistant extra tools for everyday tasks on your Mac.**
 
-Ask your assistant to write a multiline message in WhatsApp for Mac, find an invoice inside a local PDF or check whether a button is enabled in another window. Your assistant plans the task and calls DotPilot for the Mac steps it needs.
+Keep working in the same conversation. Your assistant uses its existing connections first. When a task needs your Mac, DotPilot can help it write a WhatsApp draft, find an invoice in a local PDF or check whether a button is enabled.
+
+Your assistant decides when to act and checks the outcome. DotPilot runs only when called. It does not schedule tasks or monitor your screen in the background.
 
 **Mac preview 0.3.3** · [Download](https://github.com/Haithamhaj/DotPilot/releases/tag/v0.3.3) · [Install](SETUP.md) · [Update](SETUP.md#updates-and-recovery)
 
@@ -49,25 +51,21 @@ For a signed-in website, your assistant can use its connected browser. DotPilot�
 
 ## Assistant compatibility
 
-DotPilot runs local commands on a Mac. Your assistant needs a way to run the launcher and read its JSON output. The table reports what each setup actually did.
+Your proactive assistant needs access to the Mac where DotPilot is installed and a way to run local commands and read the results. Test access from the assistant itself.
 
-| Assistant | Result | Scope |
+| Proactive assistant | Status | Evidence |
 | --- | --- | --- |
-| Codex CLI 0.160.0 | Passed all four checks | Used GPT-6.1 Terra with workspace write access. |
-| Claude Code 2.1.355 | Passed all four checks | Used Claude Opus 5.6 with the local Bash launcher. The Arabic and English preview matched the source exactly. |
-| Gemini CLI 0.27.3 | Unverified | The individual Code Assist login rejected this client before the first command. |
-| ChatGPT dot | Separate live test | Opened the Timers tab in Clock and checked the Start button with the personalized Mac installation. |
-| ChatGPT Work via Desktop Commander | Passed all four checks | Ran the launcher directly as a baseline. |
+| ChatGPT dot | Tested on Mac | A dot using a personalized installation with DotPilot 0.3.3 opened Timers in Clock and verified that Start was enabled without starting a timer. |
+| Clue | Untested | Local command access and result handling still need verification. |
+| Muse | Untested | Local command access and result handling still need verification. |
 
-**Test scope.** On 22 December 2026, we gave the three CLIs the same prompt, command syntax and separate copies of two synthetic text files on Apple silicon running macOS 26.6.2. The four checks used DotPilot 0.3.3 to read Clock and Calculator versions, index both files, find one invoice and retrieve its exact Arabic and English preview. Gemini CLI ran with Node 24.11.1.
-
-These checks cover local commands and file handling. WhatsApp, screen capture and desktop control require separate tests for each assistant. [Share results from your setup](https://github.com/Haithamhaj/DotPilot/discussions).
+[Share a task you tried with your assistant](https://github.com/Haithamhaj/DotPilot/discussions). Include what worked and where it stopped. Leave out private messages and account details.
 
 ## Get started
 
 You need an **Apple silicon Mac**, Apple Command Line Tools, Python 3.11 or later with SQLite, and an assistant that can run local commands. A ChatGPT dot needs access to this Mac. You can also run commands in Terminal. The core works without an API key, DeskDive or a separate model.
 
-Give your installation agent this request.
+Give your assistant this request.
 
 > Install DotPilot from https://github.com/Haithamhaj/DotPilot on this Mac. Follow AGENTS.md. Preserve any existing installation. Check the core and browser separately. Show me how to verify permissions from the assistant that will run it.
 
@@ -89,7 +87,7 @@ Your assistant may receive visible text, files or images through its tools. DotP
 
 [Command reference](REFERENCE.md) · [Code and tests](CONTRIBUTING.md) · [Upstream attribution](notices/NOTICE)
 
-Haitham Hamadneh created DotPilot with assistance from OpenAI Codex. DeskDive and NVIDIA NOCA informed the original experiments. The public browser adapter derives from NOCA. This independent project has no affiliation with Apple or OpenAI.
+Haitham Hamadneh created DotPilot with AI assistance. DeskDive and NVIDIA NOCA informed the original experiments. The public browser adapter derives from NOCA. This independent project has no affiliation with Apple or OpenAI.
 
 ## License
 

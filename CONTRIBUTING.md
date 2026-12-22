@@ -1,6 +1,6 @@
 # Working on DotPilot
 
-DotPilot extends an existing assistant. Conversation, planning and tool selection belong to that assistant. Keep contributions focused on local Mac operations and the evidence they return.
+DotPilot helps proactive personal assistants complete everyday tasks on a Mac. Conversation, planning and tool selection belong to that assistant. Keep contributions focused on local Mac operations and the evidence they return.
 
 Start with a real task. Check what the assistant can already do. Identify a missing capability or a measurable improvement in accuracy, elapsed time, cost or user effort. Prefer combining existing commands before adding a new one.
 

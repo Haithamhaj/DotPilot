@@ -1,6 +1,6 @@
 ---
 name: dotpilot
-description: Extend your existing tools with local Mac actions, background checks and file processing. Use DotPilot for missing capabilities or fewer local calls. Supports English and Arabic requests.
+description: Extend a proactive personal assistant’s existing tools with local Mac actions, background checks and file processing. Use DotPilot for missing capabilities or fewer local calls. Supports English and Arabic requests.
 ---
 
 # DotPilot v0.3.3

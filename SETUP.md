@@ -1,6 +1,6 @@
 # Set up DotPilot on your Mac
 
-DotPilot installs local commands for your existing assistant. Run the permission check from the app that will control your Mac. The installer may use a different app.
+DotPilot installs local commands for your proactive personal assistant. Run the permission check from the app that will control your Mac. The installer may use a different app.
 
 Tested locally on Apple silicon with macOS 26.6.2 and Swift 6.3.3. Other configurations need verification. You need Python 3.11 or later with SQLite 3.24 or later and Apple Command Line Tools.
 
@@ -57,9 +57,8 @@ Accessibility lets the approved app control other apps on your Mac. You decide w
 
 | Where you run DotPilot | Which entry to check |
 | --- | --- |
-| Claude Code in Terminal or iTerm2 | The terminal host, e.g. Terminal or iTerm, if macOS identifies it. |
-| IDE integrated terminal | The IDE, e.g. Visual Studio Code, if identified. |
-| A desktop agent or connected ChatGPT dot | The app or helper macOS identifies for that run. Terminal access alone proves nothing about the dot. |
+| Manual test in Terminal or iTerm2 | The terminal host, e.g. Terminal or iTerm, if macOS identifies it. |
+| A connected ChatGPT dot or another proactive assistant | The app or helper macOS identifies for that run. Terminal access alone proves nothing about the dot. |
 
 4. Enable **only** the matching entry. If missing and you know the exact host, use **+**, select that app in Applications or Applications → Utilities, and click **Open**. If ownership is unclear, stop and report the launch method and alert name. Do not add every candidate, Python, or the app being controlled just to try them.
 5. If prompted, quit and reopen the affected host after saving work. Reconnect the dot if necessary. Repeat the probe **using the same route**. Do not claim success until it passes. If it still fails, check whether the launch method changed. Do not reset privacy settings.
