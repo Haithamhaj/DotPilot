@@ -7,7 +7,16 @@ import sqlite3
 from dotpilot.runtime import root
 
 
+def prepare_patterns(db):
+    db.executescript("""
+    create table if not exists patterns(app text,steps text,ok integer,ms integer,updated integer);
+    create index if not exists pattern_recent on patterns(app,updated);
+    create index if not exists pattern_age on patterns(updated);
+    """)
+
+
 def prepare_learning(db):
+    prepare_patterns(db)
     db.executescript(
         """
     create table if not exists routes(app text,kind text,route text,updated integer,primary key(app,kind));
@@ -15,7 +24,6 @@ def prepare_learning(db):
     create index if not exists trials_by_app on trials(app,kind,route);
     create index if not exists focus_recent on trials(app,updated)
         where hit=1 and kind glob 'focus/*';
-    create table if not exists patterns(app text,steps text,ok integer,ms integer,updated integer);
     """
     )
     cutoff = int(time.time()) - 30 * 86400
@@ -119,9 +127,10 @@ def record_batch(app, steps, ok, started):
     try:
         base = root / "execution-memory"
         base.mkdir(mode=0o700, parents=True, exist_ok=True)
-        db = sqlite3.connect(base / "steps.sqlite3", timeout=0.2)
+        db = sqlite3.connect(base / "steps.sqlite3", timeout=0.025)
         try:
-            prepare_learning(db)
+            prepare_patterns(db)
+            db.execute("delete from patterns where updated<?", (int(time.time()) - 30 * 86400,))
             pattern(db, app, steps, ok, started)
         finally:
             db.close()
@@ -240,6 +249,8 @@ def assist(api, base, op, *args):
             (app,) = args
             if db.execute("select 1 from sqlite_master where name='path_samples'").fetchone():
                 db.execute("delete from path_samples where app=?", (app,))
+            if db.execute("select 1 from sqlite_master where name='path_events'").fetchone():
+                db.execute("delete from path_events where app=?", (app,))
             for table in ("tasks", "routes", "trials", "patterns"):
                 db.execute("delete from " + table + " where app=?", (app,))
             db.commit()

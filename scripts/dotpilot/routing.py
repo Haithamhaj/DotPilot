@@ -1,5 +1,6 @@
 """Rank eligible paths using bounded, app-specific end-to-end observations."""
 
+import re
 import sqlite3
 import time
 from contextlib import closing
@@ -24,7 +25,25 @@ def schema(db):
     db.execute("CREATE INDEX IF NOT EXISTS path_age ON path_samples(updated)")
 
 
-def record(db, app, task, route, outcome, ms, calls):
+def valid_key(app, task):
+    return (1 <= len(app) <= 64 and app[0].isalpha() and task in TASKS
+            and all(c.isalnum() or c in " ._-" for c in app))
+
+
+def learn(base, payload):
+    """Accept one pending outcome without coupling the next command to storage."""
+    try:
+        event, app, task, path, outcome, ms, calls = payload.split(":")
+        if not re.fullmatch(r"[a-f0-9]{12,32}", event) or not valid_key(app, task):
+            return False
+        base.mkdir(mode=0o700, parents=True, exist_ok=True)
+        with closing(sqlite3.connect(base / "steps.sqlite3", timeout=0.025)) as db:
+            return record(db, app, task, path, outcome, ms, calls, event=event)
+    except (OSError, sqlite3.Error, ValueError, OverflowError):
+        return False
+
+
+def record(db, app, task, route, outcome, ms, calls, *, event=None):
     if route not in PATHS or outcome not in ("verified", "failed"):
         raise ValueError("Expected ROUTE verified|failed MS CALLS")
     ms, calls = None if ms == "-" else int(ms), int(calls)
@@ -33,19 +52,72 @@ def record(db, app, task, route, outcome, ms, calls):
     now = int(time.time())
     with db:
         schema(db)
+        if event:
+            db.execute("""CREATE TABLE IF NOT EXISTS path_events(
+                id TEXT PRIMARY KEY, app TEXT, updated INTEGER)""")
+            db.execute("CREATE INDEX IF NOT EXISTS event_age ON path_events(updated)")
+            db.execute("DELETE FROM path_events WHERE updated<?", (now - 30 * 86400,))
+            inserted = db.execute("INSERT OR IGNORE INTO path_events VALUES(?,?,?)",
+                                  (event, app, now))
+            if not inserted.rowcount:
+                return True
         db.execute("DELETE FROM path_samples WHERE updated<?", (now - 30 * 86400,))
         db.execute("INSERT INTO path_samples VALUES(?,?,?,?,?,?,?)",
                    (app, task, route, int(outcome == "verified"), ms, calls, now))
         db.execute("""DELETE FROM path_samples WHERE rowid IN (
             SELECT rowid FROM path_samples WHERE app=? AND task=? AND route=?
             ORDER BY updated DESC, rowid DESC LIMIT -1 OFFSET 8)""", (app, task, route))
+    return True
+
+
+# Match only verified local operations. Never turn a recipe into executable input.
+def classify(steps):
+    if steps in ("info", "prepare", "background", "background-tab"):
+        return {"info": ("read", "local"), "prepare": ("draft", "native"),
+                "background": ("read", "background"),
+                "background-tab": ("navigate", "background")}[steps]
+    ops = steps.split(" > ")
+    if len(ops) > 6:
+        return None
+    if set(ops) == {"batch/background"}:
+        return "read", "background"
+    if ops[0] == "batch/open" and len(ops) > 1 and set(ops[1:]) <= {
+        "batch/tab", "batch/read", "batch/find"
+    }:
+        return ("navigate" if "batch/tab" in ops else "read"), "native"
+    return None
+
+
+def recipe(db, app, task, path, cutoff):
+    if path not in {"native", "background", "local"} or not db.execute(
+        "SELECT 1 FROM sqlite_master WHERE type='index' AND name='pattern_recent'"
+    ).fetchone():
+        return None
+    rows = db.execute("""SELECT steps, ok FROM patterns
+        WHERE app=? AND updated>=? ORDER BY updated DESC, rowid DESC LIMIT 40""",
+        (app, cutoff))
+    counts = {}
+    blocked = set()
+    for steps, ok in rows:
+        if steps in blocked or classify(steps) != (task, path):
+            continue
+        if not ok:
+            blocked.add(steps)
+        else:
+            counts[steps] = counts.get(steps, 0) + 1
+            if counts[steps] == 2:
+                return steps.replace("batch/", "").replace(" > ", "+")
+    return None
 
 
 def rank(db, app, task, options):
     cutoff = int(time.time()) - 30 * 86400
     choices = []
+    has_history = db and db.execute(
+        "SELECT 1 FROM sqlite_master WHERE name='path_samples'"
+    ).fetchone()
     for route in options:
-        rows = db.execute(HISTORY, (app, task, route, cutoff)).fetchall() if db else []
+        rows = db.execute(HISTORY, (app, task, route, cutoff)).fetchall() if has_history else []
         hits = [(ms, calls) for ok, ms, calls in rows if ok]
         info = dict(use=route, wins=len(hits), n=len(rows))
         if rows and not rows[0][0]:
@@ -63,15 +135,19 @@ def rank(db, app, task, options):
     best = min(key for key, _ in choices)
     peers = [info for key, info in choices if key == best]
     timed = all("ms" in info for info in peers)
-    return min(peers, key=lambda info: (
+    best_hint = min(peers, key=lambda info: (
         info["ms"] if timed else 0, info.get("calls", 0), PATHS.index(info["use"])
     ))
+    if db:
+        steps = recipe(db, app, task, best_hint["use"], cutoff)
+        if steps:
+            best_hint["steps"] = steps
+    return best_hint
 
 
 def route(base, app, task, *args):
     """Supply only feasible paths. Optionally include one previous observation."""
-    if not (1 <= len(app) <= 64 and app[0].isalpha()
-            and all(c.isalnum() or c in " ._-" for c in app)) or task not in TASKS:
+    if not valid_key(app, task):
         raise ValueError("Use an app name and supported task")
     args = list(args)
     previous = None
@@ -95,8 +171,7 @@ def route(base, app, task, *args):
                 return rank(db, app, task, options)
         if path.exists():
             with closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True, timeout=0.05)) as db:
-                if db.execute("SELECT 1 FROM sqlite_master WHERE name='path_samples'").fetchone():
-                    return rank(db, app, task, options)
+                return rank(db, app, task, options)
     except sqlite3.Error:
         return dict(use=None, why="memory_unavailable")
     return rank(None, app, task, options)

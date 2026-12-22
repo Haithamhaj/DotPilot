@@ -641,3 +641,48 @@ def check_paths():
 
 check_prepare()
 check_paths()
+
+
+def check_pending_learning():
+    import sqlite3
+    import time
+    from unittest.mock import patch
+    from dotpilot import memory
+    from dotpilot.routing import learn, route
+
+    with tempfile.TemporaryDirectory() as tmp, patch.object(memory, "root", Path(tmp)):
+        base = Path(tmp) / "execution-memory"
+        event = "123abc123abc:WhatsApp:send:web:verified:-:3"
+        assert learn(base, event) and learn(base, event)
+        assert route(base, "WhatsApp", "send", "web")["n"] == 1
+        assert not learn(base, "not an event")
+        assert not learn(base, event.replace("verified", "uncertain"))
+        assert not learn(base, event.replace("web", "private label"))
+        assert not learn(base, event.replace(":-:3", ":0:-1"))
+        with sqlite3.connect(base / "steps.sqlite3") as db:
+            db.execute("begin immediate")
+            assert not learn(base, event.replace("123abc", "456abc"))
+            db.rollback()
+        memory.assist({}, base, "forget", "WhatsApp")
+        assert learn(base, event)
+        assert route(base, "WhatsApp", "send", "web")["n"] == 1
+
+        def observe(steps, ok):
+            assert memory.record_batch("Clock", steps, ok, time.monotonic())
+            return route(base, "Clock", "navigate", "native")
+
+        steps = ["batch/open", "batch/tab", "batch/find", "batch/read"]
+        assert "steps" not in observe(steps, True)
+        assert observe(steps, True)["steps"] == "open+tab+find+read"
+        assert "steps" not in observe(steps, False)
+        assert "steps" not in observe(steps, True)
+        assert observe(steps, True)["n"] == 0
+        assert "steps" not in route(base, "Clock", "read", "native")
+        for _ in range(2):
+            memory.record_batch("Messages", ["prepare"], True, time.monotonic())
+        assert route(base, "Messages", "draft", "native")["steps"] == "prepare"
+        assert "steps" not in route(base, "Messages", "send", "native")
+    print("PASS pending feedback, deduplication, busy DB, forget, recipe promotion and reset")
+
+
+check_pending_learning()

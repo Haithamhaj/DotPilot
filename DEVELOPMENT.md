@@ -68,3 +68,9 @@ On Chrome, Dot reported one WhatsApp Web message marked Read and three browser c
 - Prefer prepare for an open, empty native chat. It combines target, draft and checkdraft in one invocation. The synthetic suite passed 17 groups on the isolated install and personal copy, including a changed recipient, window, occupied composer and edited text. No new live send or end-to-end speed measurement.
 - Use route only for competing paths. The previous pair supplies one verified observation per path on the personal Mac. Compare calls only because timing boundaries differ. External outcomes need explicit feedback. The public install starts empty.
 - With 50,000 unrelated synthetic rows, SQLite used path_lookup. Median lookup was 0.392 ms over 300 reads and median local CLI time was 180.5 ms over 15 launches. The sample reply took 48 bytes including newline. This excludes remote invocation and model time. SQLite also selected focus_recent for the native focus hint.
+
+### Learning during ordinary calls · 2026-12-22 · after 6d2f500
+
+- Keep local step patterns separate from task outcomes. A repeated prepare can teach a draft hint only. A failed sequence suppresses the hint until two fresh successes. A pending external observation needs the assistant to pass the same event ID once on the next ordinary call. No background monitoring.
+- Both copies passed 18 offline groups. With temporary homes, six synthetic reports attached to real Clock version reads produced three distinct samples. A repeated version lookup generated an info hint. Malformed feedback left the read intact. No messaging or personal history used.
+- Six paired local Clock reads per copy had median times without and with feedback of 279.9 and 247.7 ms on the separate copy and 231.5 and 238.1 ms on the personal copy. The variation exceeds any clear effect. No full agent task or token measurement.

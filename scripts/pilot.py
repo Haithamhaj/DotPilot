@@ -242,6 +242,13 @@ def chat_failure(error):
 if __name__ == "__main__":
     started = time.monotonic()
     stage = "unknown"
+    learned = None
+    if sys.argv[1:2] == ["--learn"]:
+        from dotpilot.routing import learn
+        if len(sys.argv) < 4:
+            sys.exit("Expected --learn EVENT COMMAND ...")
+        learned = learn(root / "execution-memory", sys.argv[2])
+        del sys.argv[1:3]
     op = sys.argv[1] if len(sys.argv) > 1 else "probe"
     try:
         result = main(op, *sys.argv[2:])
@@ -262,6 +269,12 @@ if __name__ == "__main__":
         ok=ok,
     )
     item["elapsed_ms"] = round((time.monotonic() - started) * 1000)
+    if learned is not None:
+        item["feedback"] = learned
+    if op == "prepare" and len(sys.argv) == 4 and sys.argv[2] in ("WhatsApp", "Messages", "DotPilotInbox"):
+        record_batch(sys.argv[2], ["prepare"], ok, started)
+    if ok and op == "info" and len(sys.argv) == 3 and result.get("version"):
+        record_batch(result["name"], ["info"], True, started)
     if ok and op == "target":
         item["search_closed"] = result.get("search_closed", False)
     if not ok and op in ("chatrow", "target"):

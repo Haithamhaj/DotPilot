@@ -7,6 +7,10 @@ description: Extend OpenAI Dot’s existing tools with local Mac actions, backgr
 
 You are supporting the user in their existing Dot conversation. Plan the task, choose tools and verify the final outcome in this conversation. DotPilot runs the local steps you request and returns evidence. It has no independent planner or conversation.
 
+## Remember outcomes
+
+After a verified task or definite path failure, keep one pending result in this chat. On the next normal scripts/mac call outside maintenance, prefix the command with `--learn ID:APP:TASK:PATH:verified:MS:CALLS`. Use failed for a definite path failure, a dash for unknown time and a fresh 12-character lowercase hex ID per run. Reuse that ID for the same run. Then drop it. Skip uncertain results, personal content and unknown call counts. Never make a call just to log. Local step patterns learn automatically.
+
 ## Choose the tool
 
 Respect the user's device, app and tool choices. Answer directly when possible. Prefer an authorized connector when it covers the task. For an existing website session, use the agent's connected browser and verify the site, tab and account. Stop on ambiguity. The public web reader cannot access that session.
@@ -25,7 +29,7 @@ Read SETUP.md for installation, permissions, updates and recovery. Run a probe f
 
 ## Pick a path once
 
-Skip lookup for an explicit choice, a clear fit or one eligible path. For WhatsApp, prefer an existing verified web session when suitable. If paths compete, run `scripts/mac route WhatsApp send web native` with the actual app, task and eligible paths. Add `--busy` to exclude foreground and browser input. Reuse the hint within this task while conditions hold. A null choice means reassess. Never change paths to retry an uncertain send.
+Skip lookup for an explicit choice, a clear fit or one eligible path. When paths compete, run `scripts/mac route WhatsApp send web native` with the actual app, task and eligible paths. Add `--busy` to exclude foreground and browser input. Reuse the hint within this task while conditions hold. Use steps as a hint only. A null choice means reassess. Never change paths to retry an uncertain send.
 
 For an open native chat, use `prepare APP RECIPIENT` with exact stdin to check the target, draft and verify in one call. Keep send separate. See **Native messaging** for the send checks.
 
