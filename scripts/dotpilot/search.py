@@ -72,6 +72,8 @@ def search_reason(error):
         "unverified field": "field_identity",
         "search not focused": "unfocused",
         "focus changed": "focus_changed",
+        "system focus mismatch": "focus_conflict",
+        "protected input": "protected_input",
         "lost focus": "focus_changed",
         "Escape held": "cancelled",
         "inactive": "inactive",

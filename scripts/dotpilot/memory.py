@@ -378,3 +378,48 @@ def assist(api, base, op, *args):
         return dict(task=status(k), steps=steps, verified=False)
     finally:
         db.close()
+
+
+def search_focus_hint(base):
+    """Use only recent input evidence. The native helper checks the running version."""
+    try:
+        path = base / "steps.sqlite3"
+        db = sqlite3.connect(path.as_uri() + "?mode=ro", uri=True, timeout=0.1)
+        try:
+            row = db.execute(
+                "select kind, route, ms from trials where app='WhatsApp' and kind like 'focus/%' "
+                "and hit=1 and updated>=? order by rowid desc limit 1",
+                (int(time.time()) - 86400,),
+            ).fetchone()
+            if row and row[1] in ("app", "dual") and isinstance(row[2], int):
+                return {
+                    "DP_SEARCH_VERSION": row[0][6:],
+                    "DP_SEARCH_ROUTE": row[1],
+                    "DP_SEARCH_MS": str(row[2]),
+                }
+        finally:
+            db.close()
+    except (sqlite3.Error, OSError):
+        pass
+    return {}
+
+
+def record_search_focus(base, state, started):
+    """Measure the focus route only. This says nothing about matching a contact."""
+    version = state.get("app_version", "")
+    route = state.get("focus_route")
+    if (state.get("reused") or state.get("input_verified") is not True
+            or route not in ("app", "dual") or not isinstance(version, str)
+            or not 0 < len(version) <= 48 or not all(x.isdigit() for x in version.split("."))):
+        return False
+    try:
+        base.mkdir(mode=0o700, parents=True, exist_ok=True)
+        db = sqlite3.connect(base / "steps.sqlite3", timeout=0.1)
+        try:
+            prepare_learning(db)
+            remember(db, "WhatsApp", "focus/" + version, route, True, started)
+        finally:
+            db.close()
+        return True
+    except (sqlite3.Error, OSError):
+        return False

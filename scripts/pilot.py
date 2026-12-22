@@ -2,6 +2,7 @@
 
 import datetime
 import json
+import os
 import subprocess
 import sys
 import time
@@ -32,6 +33,7 @@ from dotpilot.desktop import (
 from dotpilot.flow import flow
 from dotpilot.media import capabilities, transcript, web_read
 from dotpilot.memory import assist, familiar_tab, observed_lookup, ordered_routes, record_batch, remember
+from dotpilot.memory import record_search_focus, search_focus_hint
 from dotpilot.messaging import bound, checkdraft, verify_target
 from dotpilot.monitor import background, live_wait
 from dotpilot.navigation import navigation
@@ -99,8 +101,13 @@ def main(op, *args):
 
     if op == "globalsearch":
         require(len(args) == 2 and args[0] == "WhatsApp", "Use globalsearch WhatsApp QUERY")
+        base = root / "execution-memory"
+        env = {k: v for k, v in os.environ.items() if not k.startswith("DP_SEARCH_")}
+        env.update(search_focus_hint(base))
+        started = time.monotonic()
         cp = subprocess.run(
             [str(Path(driver).with_name("sidebar"))],
+            env=env,
             input=args[1].encode(),
             capture_output=True,
             timeout=20,
@@ -111,6 +118,7 @@ def main(op, *args):
             err = SearchFailure(state["error"])
             err.stage = "after_input" if state.get("posted") else "before_input"
             raise err
+        state["learned"] = record_search_focus(base, state, started)
         return state
     if op == "assist":
         return assist(services(), root / "execution-memory", *args)

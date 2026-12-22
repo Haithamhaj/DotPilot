@@ -443,3 +443,25 @@ def check_self_selection():
 
 check_learned_tab()
 check_self_selection()
+
+from dotpilot.memory import record_search_focus, search_focus_hint
+
+with tempfile.TemporaryDirectory() as tmp:
+    base = Path(tmp)
+    assert not search_focus_hint(base)
+    sample = dict(app_version="26.46.72", focus_route="app", input_verified=True,
+                  query="DO_NOT_PERSIST", verified=False)
+    for patch in (dict(reused=True), dict(input_verified=False), dict(app_version="invalid"),
+                  dict(focus_route="unknown")):
+        assert not record_search_focus(base, {**sample, **patch}, time.monotonic())
+    assert not search_focus_hint(base)
+    assert record_search_focus(base, sample, time.monotonic() - 0.1)
+    hint = search_focus_hint(base)
+    assert hint["DP_SEARCH_VERSION"] == "26.46.72" and hint["DP_SEARCH_ROUTE"] == "app"
+    assert int(hint["DP_SEARCH_MS"]) >= 99
+    with sqlite3.connect(base / "steps.sqlite3") as db:
+        assert "DO_NOT_PERSIST" not in "".join(db.iterdump())
+        assert db.execute("select ms from trials").fetchone()[0] >= 99
+        db.execute("update trials set updated=0")
+    assert not search_focus_hint(base)
+print("PASS versioned WhatsApp focus history, expiry and redaction")

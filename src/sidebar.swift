@@ -1,4 +1,29 @@
+import Carbon
 import AppKit
+
+// A missing system AX service is distinct from a contrary focus observation.
+func focusRoute(_ status: AXError, _ same: Bool, _ hasValue: Bool) -> String? {
+  if status == .success && hasValue && same { return "dual" }
+  if !hasValue && [.cannotComplete, .attributeUnsupported, .noValue].contains(status) {
+    return "app"
+  }
+  return nil
+}
+
+func sampleDelay(_ route: String?, _ duration: Int?) -> UInt32 {
+  guard let route, ["dual", "app"].contains(route), let duration, duration > 0 else {
+    return 120000
+  }
+  return duration < 2000 ? 60000 : 160000
+}
+
+func isEmptyResult(_ count: Int, _ role: String, _ noResults: Bool) -> Bool {
+  count == 1 && role == "AXStaticText" && noResults
+}
+
+let clockStart = ProcessInfo.processInfo.systemUptime
+func elapsed() -> Int { Int((ProcessInfo.processInfo.systemUptime - clockStart) * 1000) }
+
 import ApplicationServices
 
 func allowed(
@@ -41,6 +66,16 @@ if a.count == 2 && a[1] == "--self-test" {
     !allowed(
       "TokenizedSearchBar_TextView", "AXStaticText", "AXSearchField", true, true, false, true),
     !allowed("TokenizedSearchBar_TextView", "AXTextArea", "AXSearchField", true, true, true, true)
+  else { exit(1) }
+  guard focusRoute(.success, true, true) == "dual",
+    focusRoute(.cannotComplete, false, false) == "app",
+    focusRoute(.success, false, true) == nil,
+    focusRoute(.cannotComplete, false, true) == nil,
+    focusRoute(.apiDisabled, false, false) == nil,
+    sampleDelay(nil, 100) == 120000, sampleDelay("dual", 1000) == 60000,
+    sampleDelay("app", 3000) == 160000,
+    isEmptyResult(1, "AXStaticText", true),
+    !isEmptyResult(2, "AXHeading", true)
   else { exit(1) }
   emit(["passed": true])
 }
@@ -253,6 +288,11 @@ if !opened {
     usleep(100000)
   }
 }
+let version = app.bundleURL.flatMap { Bundle(url: $0) }?
+  .object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
+let env = ProcessInfo.processInfo.environment
+let previous = env["DP_SEARCH_VERSION"] == version && !version.isEmpty
+  ? env["DP_SEARCH_ROUTE"] : nil
 let e = field()
 func ready() -> Bool {
   let c = field()
@@ -261,7 +301,6 @@ func ready() -> Bool {
       id(c), text(c, "AXRole"), text(c, "AXSubrole"), yes(tab("Chats"), "AXSelected"),
       kids(header()).contains { CFEqual($0, c) }, yes(c, "AXFocused"), empty(c))
 }
-guard ready() else { fail("field changed or not empty") }
 let pair = [true, false].compactMap { down -> CGEvent? in
   guard let k = CGEvent(keyboardEventSource: nil, virtualKey: 0, keyDown: down) else { return nil }
   k.flags = []
@@ -270,33 +309,90 @@ let pair = [true, false].compactMap { down -> CGEvent? in
   return k
 }
 guard pair.count == 2, ready() else { fail("input changed") }
-live()
-guard let f = focused(), CFEqual(f, e), app.isActive else { fail("lost focus") }
+func verifyFocus() -> (String, Int32) {
+  guard !IsSecureEventInputEnabled(), AXIsProcessTrusted() else { fail("protected input") }
+  let system = AXUIElementCreateSystemWide()
+  var value: CFTypeRef?
+  func readFocus() -> AXError {
+    value = nil
+    return AXUIElementCopyAttributeValue(system, "AXFocusedUIElement" as CFString, &value)
+  }
+  var status = readFocus()
+  // A recent app-only success avoids a redundant retry, never the live probe.
+  if status == .cannotComplete && value == nil && previous != "app" {
+    usleep(30000)
+    status = readFocus()
+  }
+  guard let route = focusRoute(status, value.map { CFEqual($0, e) } == true, value != nil)
+  else { fail("system focus mismatch") }
+  live()
+  guard let f = focused(), CFEqual(f, e), yes(e, "AXFocused"), !secure(e), empty(e),
+    !IsSecureEventInputEnabled(), app.isActive
+  else { fail("lost focus") }
+  return (route, status.rawValue)
+}
+let panel = one(results(), "results lost")
+let initial = kids(panel)
+let (route, status) = verifyFocus()
+let beforeInput = elapsed()
 posted = true
 pair.forEach { $0.postToPid(p) }
-var matched = false
-for _ in 0..<15 {
-  usleep(150000)
-  let b = field()
-  guard CFEqual(e, b) else { fail("field replaced after input, do not repeat") }
-  matched = (attr(b, "AXValue") as? String)?.utf8.elementsEqual(q.utf8) == true
-  if matched {
-    let rows = kids(one(results(), "results lost"))
-    if rows.count == 1, text(rows[0], "AXRole") == "AXStaticText",
-      text(rows[0], "AXDescription").trimmingCharacters(in: .controlCharacters) == "No results",
-      CFEqual(field(), e), attr(e, "AXValue") as? String == q
-    {
-      emit(
-        [
-          "origin": origin, "menu": opened, "input_verified": true, "verified": true,
-          "result": "No results",
-        ] as [String: Any])
-    }
-  }
+
+func sameQuery() -> Bool {
+  (attr(e, "AXValue") as? String)?.utf8.elementsEqual(q.utf8) == true
 }
-guard matched else { fail("query not confirmed, do not retry") }
-emit(
-  [
-    "origin": origin, "menu": opened, "input_verified": true, "verified": false,
-    "result": "inspect sidebar results separately; do not repeat",
-  ] as [String: Any])
+let interval = sampleDelay(previous, Int(env["DP_SEARCH_MS"] ?? ""))
+var usedTiming = false
+var snapshot: [AXUIElement]?
+func sameRows(_ lhs: [AXUIElement], _ rhs: [AXUIElement]) -> Bool {
+  lhs.elementsEqual(rhs, by: { CFEqual($0, $1) })
+}
+var inputAt: Int?
+var priorEmpty = false
+var layout = "unknown"
+let deadline = beforeInput + 2400
+repeat {
+  if inputAt != nil && interval != 120000 { usedTiming = true }
+  usleep(inputAt == nil ? 60000 : interval)
+  live()
+  guard focused().map({ CFEqual($0, e) }) == true else { fail("lost focus") }
+  if !sameQuery() {
+    if inputAt != nil { fail("query changed") }
+    continue
+  }
+  if inputAt == nil { inputAt = elapsed() }
+  let rows = kids(panel)
+  let noResults = rows.count == 1 && isEmptyResult(
+    rows.count, text(rows[0], "AXRole"), tag(rows[0]) == "No results")
+  if noResults && priorEmpty { layout = "empty"; break }
+  priorEmpty = noResults
+  if let first = rows.first, text(first, "AXRole") == "AXHeading",
+    rows.count > 1, text(rows[1], "AXRole") == "AXGroup",
+    !sameRows(initial, rows) {
+    if let snapshot, sameRows(snapshot, rows) {
+      layout = "grouped"
+      break
+    }
+    snapshot = rows
+  } else {
+    snapshot = nil
+  }
+} while elapsed() < deadline
+guard let inputAt else { fail("query not confirmed, do not retry") }
+guard CFEqual(field(), e), sameQuery() else { fail("query changed") }
+let current = one(results(), "results lost")
+let finalRows = kids(current)
+let confirmed = layout == "empty" && CFEqual(current, panel) && finalRows.count == 1
+  && isEmptyResult(finalRows.count, text(finalRows[0], "AXRole"), tag(finalRows[0]) == "No results")
+let grouped = layout == "grouped" && CFEqual(current, panel)
+  && snapshot.map { sameRows($0, finalRows) } == true
+  && text(finalRows[0], "AXRole") == "AXHeading" && text(finalRows[1], "AXRole") == "AXGroup"
+emit([
+  "origin": origin, "menu": opened, "input_verified": true, "verified": confirmed,
+  "result": confirmed ? "No results" : "inspect sidebar results separately; do not repeat",
+  "layout": confirmed ? "empty" : (grouped ? "grouped" : "unknown"),
+  "panel_changed": grouped, "sample_ms": interval / 1000,
+  "focus_route": route, "system_status": status, "app_version": version,
+  "memory_used": usedTiming || (previous == "app" && status == AXError.cannotComplete.rawValue),
+  "prepare_ms": beforeInput, "input_ms": inputAt - beforeInput, "verify_ms": elapsed() - inputAt,
+] as [String: Any])
