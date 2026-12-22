@@ -6,6 +6,8 @@ Keep working in the same conversation. Your assistant understands the request, c
 
 **Mac preview 0.3.3** · [Download](https://github.com/Haithamhaj/DotPilot/releases/tag/v0.3.3) · [Install](SETUP.md) · [Update](SETUP.md#updates-and-recovery)
 
+[Ask a question or share an idea](https://github.com/Haithamhaj/DotPilot/discussions) · [Report a bug](https://github.com/Haithamhaj/DotPilot/issues/new) · [Contribute](CONTRIBUTING.md) · [MIT license](LICENSE)
+
 ## When does DotPilot help?
 
 If you ask for a supplier invoice by email, your assistant can use its connected mailbox. If you also want to compare that invoice with files on your Mac, it can use DotPilot to search just the collection you selected. Your assistant compares the results and gives you one answer.
@@ -59,4 +61,10 @@ Your assistant may receive visible text, files or images through its tools. DotP
 
 [Command reference](REFERENCE.md) · [Code and tests](CONTRIBUTING.md) · [Upstream attribution](notices/NOTICE)
 
-Haitham Hamadneh created DotPilot with assistance from OpenAI Codex. DeskDive and NVIDIA NOCA informed the original experiments. The public browser adapter derives from NOCA. The license in `notices/LICENSE` covers NVIDIA components. No separate license has been selected for original DotPilot code. This independent project has no affiliation with Apple or OpenAI.
+Haitham Hamadneh created DotPilot with assistance from OpenAI Codex. DeskDive and NVIDIA NOCA informed the original experiments. The public browser adapter derives from NOCA. This independent project has no affiliation with Apple or OpenAI.
+
+## License
+
+You can use, modify and distribute original DotPilot code, including commercially, under the [MIT license](LICENSE). Keep the copyright and license notice with copies or substantial portions of the code.
+
+The browser adapter derived from NVIDIA NOCA remains under [Apache 2.0](notices/LICENSE). See the [attribution](notices/NOTICE) and [third-party notices](notices/THIRD_PARTY_NOTICES.md) for the other components.

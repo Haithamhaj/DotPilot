@@ -6,6 +6,12 @@ Start with a real task. Check what the assistant can already do. Identify a miss
 
 Describe the expected result and what you observed. Separate local execution time from the full time to answer. Report cost savings only when measured. Remove names, private text, file paths and tokens from reports.
 
+## Share your work
+
+Ask questions, suggest improvements or show what you built in [Discussions](https://github.com/Haithamhaj/DotPilot/discussions). For a bug, [open an issue](https://github.com/Haithamhaj/DotPilot/issues/new) with your macOS version, the steps and the result.
+
+To contribute code, fork the repository, make your change on a branch and open a pull request against `main`. Include the checks you ran. Small fixes are welcome.
+
 ## Find the right code
 
 | Area | Start here |
