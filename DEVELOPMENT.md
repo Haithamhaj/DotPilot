@@ -38,3 +38,9 @@ One unprompted-route test reached an ambiguous target at 114.1 seconds. Dot used
 Target now tries one recovery. A fresh search opened by the tool can be closed after live checks of the window, focus and exact search stamp. Otherwise, only the specific mirrored pair with an empty composer can trigger a blank search cycle from a closed sidebar. A matching pair triggers a refresh only. A fresh, unique selection and all normal target checks must still pass. No automatic submission or replay.
 
 A wrong stamp was refused on the live app. A matching test search closed. A synthetic initial duplicate followed by real sidebar refresh and live recipient verification passed. The final change has not been tested in a second full messaging run.
+
+### Live follow-up on 44ed30b
+
+One natural request, no coaching. Dot opened the app and verified the self target with search_closed=true at 50.1 seconds. Draft failed. A second target check succeeded without a refresh. Explicit focus failed at 79.5 seconds. Dot reported an empty composer and no message. No send operation appeared. Five local calls totaled 5.652 seconds. The final reply was observed by 91 seconds.
+
+Keep the recipient check. Investigate editor focus after sidebar recovery. The current focus check requires the original traversal index, role and focused flag in a new snapshot. The error does not distinguish which condition failed. Compare these observations without recording content before changing behavior.
