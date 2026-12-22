@@ -56,3 +56,9 @@ The existing native click focused the editor in two live checks, including one i
 When the AX focus request returns success but focus stays on an AXGroup, draft can now click the verified empty editor once. The driver checks the active window, editor identity, bounds and exact hit. The draft path checks the recipient and empty focused editor again before typing. Generic focus and send are unchanged.
 
 The staged driver clicked once in the live self-chat and the draft path reverified focus. The test stopped before accepting text and blocked native writes. The same driver and focus logic were installed for the personal assistant. Both offline suites passed 15 groups. A second live run stopped before the click when another app took focus. No full assistant or send test in this change.
+
+### Paired live self-chat test after dd002d7
+
+Dot received one natural request per route, native first. On the Mac it rejected a mismatched title, navigated, recovered selection with search_closed=true, drafted, checked the draft and invoked send once at 118.7 seconds. Dot reported Sent after the 125.4-second list check. Twelve local operations totaled 14.49 seconds. Draft success alone cannot establish whether the fallback click ran.
+
+On Chrome, Dot reported one WhatsApp Web message marked Read and three browser calls totaling 15.8 seconds. The reply was observed by 58 seconds. One sequential pair with different starting states does not establish general speed or cost. Prefer an existing authorized web session when suitable, and respect explicit native requests.
