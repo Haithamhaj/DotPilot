@@ -1,3 +1,4 @@
+import CryptoKit
 import Carbon
 import AppKit
 
@@ -222,6 +223,39 @@ func menu() {
     fail("Global Search menu rejected")
   }
 }
+// Link a one-shot close to the same app, window geometry and exact search value.
+func searchStamp(_ field: AXUIElement) -> String {
+  guard let window = box(w), let rect = box(field),
+    let query = attr(field, "AXValue") as? String, !query.isEmpty else { return "" }
+  let input = String(p) + "|" + window.debugDescription + "|" + rect.debugDescription + "|" + query
+  return Data(SHA256.hash(data: Data(input.utf8))).base64EncodedString()
+}
+
+if a.count == 2 && ["--close-owned", "--refresh-empty"].contains(a[1]) {
+  let refresh = a[1] == "--refresh-empty"
+  if refresh {
+    live()
+    guard yes(tab("Chats"), "AXSelected"), !IsSecureEventInputEnabled(),
+      closeBtn().isEmpty, results().isEmpty,
+      empty(one(kids(header()).filter { id($0) == "TokenizedSearchBar_TextView" }, "field"))
+    else { fail("search already active") }
+    menu()
+    usleep(500000)
+  }
+  let expected = FileHandle.standardInput.readDataToEndOfFile()
+  let current = field()
+  let button = one(closeBtn(), "close unavailable")
+  guard !IsSecureEventInputEnabled(),
+    CFEqual(current, field()), CFEqual(button, one(closeBtn(), "close changed")),
+    (refresh ? empty(current) : expected.count == 44 && Data(searchStamp(current).utf8) == expected) else { fail("search changed") }
+  action(button)
+  live()
+  guard closeBtn().isEmpty, results().isEmpty, yes(tab("Chats"), "AXSelected"),
+    empty(one(kids(header()).filter { id($0) == "TokenizedSearchBar_TextView" }, "search missing"))
+  else { fail("close unverified") }
+  emit(["closed": true])
+}
+
 guard a.count == 1,
   let q = String(data: FileHandle.standardInput.readDataToEndOfFile(), encoding: .utf8), !q.isEmpty,
   q.utf16.count <= 64, q.trimmingCharacters(in: .whitespacesAndNewlines) == q,
@@ -390,6 +424,7 @@ let grouped = layout == "grouped" && CFEqual(current, panel)
 emit([
   "origin": origin, "menu": opened, "input_verified": true, "verified": confirmed,
   "result": confirmed ? "No results" : "inspect sidebar results separately; do not repeat",
+  "_stamp": opened && sameQuery() ? searchStamp(e) : "",
   "layout": confirmed ? "empty" : (grouped ? "grouped" : "unknown"),
   "panel_changed": grouped, "sample_ms": interval / 1000,
   "focus_route": route, "system_status": status, "app_version": version,

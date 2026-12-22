@@ -1,6 +1,10 @@
 """Dispatch commands tied to the current foreground window."""
 
 import time
+import subprocess
+import json
+from pathlib import Path
+from dotpilot.runtime import root, driver
 
 from dotpilot.desktop import (
     capture,
@@ -17,18 +21,69 @@ from dotpilot.desktop import (
 from dotpilot.messaging import edit_control, verify_target
 
 
+def search_ticket():
+    return root / "active-sidebar.json"
+
+
+def remember_search(state, window):
+    stamp = state.pop("_stamp", "")
+    if not (window and state.get("menu") and state.get("input_verified")
+            and not state.get("reused") and len(stamp) == 44):
+        return
+    try:
+        with search_ticket().open("x") as out:
+            json.dump([time.time(), window, stamp], out)
+    except OSError:
+        pass  # A completed search must not be retried on a storage error.
+
+
+def mirrored_selection(d, recipient):
+    selected = [n for n in d["nodes"] if n.get("selected") and norm(short(n)) == norm(recipient)]
+    return (len(selected) == 2 and {n["role"] for n in selected} == {"GenericElement", "StaticText"}
+            and selected[0].get("rect") and selected[0]["rect"] == selected[1].get("rect")
+            and selected[0].get("parent", -1) >= 0
+            and selected[0]["parent"] == selected[1].get("parent")
+            and not any(n.get("content") for n in d["nodes"] if n["role"] == "TextArea"))
+
+
+def close_owned_search(window, allow_refresh):
+    ticket = search_ticket()
+    try:
+        if not ticket.exists() and allow_refresh:
+            mode, stamp = "--refresh-empty", ""
+        else:
+            started, ref, stamp = json.loads(ticket.read_text())
+            ticket.unlink()
+            if ref != window or not 0 <= time.time() - started <= 90:
+                return False
+            mode = "--close-owned"
+        result = subprocess.run(
+            [str(Path(driver).with_name("sidebar")), mode],
+            input=stamp.encode(), capture_output=True, timeout=6,
+        )
+        return result.returncode == 0 and json.loads(result.stdout).get("closed") is True
+    except (OSError, ValueError, TypeError, AttributeError, subprocess.TimeoutExpired):
+        return False
+
+
 def foreground(op, args):
     app = args[0]
     w = frame(app)
     if op == "target":
         d = stable(app)
+        closed = False
         try:
             box = verify_target(d, args[1])
         except ValueError as exc:
-            if str(exc) != "Self-chat selection missing":
+            if str(exc) == "Self-chat selection ambiguous" and app == "WhatsApp":
+                require(frame(app)["ref"] == w["ref"], "Focus changed")
+                if not close_owned_search(w["ref"], mirrored_selection(d, args[1])):
+                    raise
+                closed = True
+            elif str(exc) == "Self-chat selection missing":
+                time.sleep(0.25)
+            else:
                 raise
-            # A delayed sidebar selection can settle after navigation. Read only.
-            time.sleep(0.25)
             require(frame(app)["ref"] == w["ref"], "Focus changed")
             fresh = stable(app)
             require(fresh["pid"] == d["pid"], "Focus changed")
@@ -38,6 +93,7 @@ def foreground(op, args):
         require(box is not None, "No verified composer")
         return dict(
             verified=True,
+            search_closed=closed,
             composer=row(d, box)[0],
             empty=not box.get("content"),
             focused=bool(box.get("focused")),

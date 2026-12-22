@@ -465,3 +465,58 @@ with tempfile.TemporaryDirectory() as tmp:
         db.execute("update trials set updated=0")
     assert not search_focus_hint(base)
 print("PASS versioned WhatsApp focus history, expiry and redaction")
+
+
+def check_owned_recovery():
+    from unittest.mock import patch
+    name = "Example (You)"
+    selected = dict(role="StaticText", label=name, selected=True)
+    nodes = [dict(area, label="Messages in chat with You"), dict(title, label=name),
+             dict(field, id=8), selected]
+    clean = dict(pid=5, bundle_id="net.whatsapp.WhatsApp", nodes=nodes)
+    duplicate = dict(clean, nodes=nodes + [dict(selected, role="GenericElement")])
+    with tempfile.TemporaryDirectory() as folder, patch.object(controls, "root", Path(folder)):
+        def issue():
+            state = dict(menu=True, input_verified=True, _stamp="x" * 44)
+            controls.remember_search(state, "one")
+            assert "_stamp" not in state
+
+        for extra in [dict(menu=False), dict(reused=True), dict(input_verified=False)]:
+            controls.remember_search(dict(dict(menu=True, input_verified=True, _stamp="x"*44),
+                                          **extra), "one")
+            assert not controls.search_ticket().exists()
+        with patch.object(controls.subprocess, "run") as run:
+            issue()
+            assert not controls.close_owned_search("two", True)
+            issue()
+            with patch.object(controls.time, "time", return_value=time.time()+100):
+                assert not controls.close_owned_search("one", True)
+            run.assert_not_called()
+        mirror = dict(selected, parent=1, rect=[3, 5, 50, 12])
+        pair = dict(clean, nodes=nodes[:-1]+[mirror, dict(mirror, role="GenericElement")])
+        assert controls.mirrored_selection(pair, name)
+        assert not controls.mirrored_selection(duplicate, name)
+        with patch.object(controls, "frame", return_value=dict(ref="one")), patch.object(
+            controls, "stable", side_effect=[pair, clean]
+        ), patch.object(controls.subprocess, "run", return_value=CompletedProcess(
+            [], 0, stdout=b'{"closed":true}')) as helper:
+            assert controls.foreground("target", ["WhatsApp", name])["search_closed"]
+            assert helper.call_args.args[0][-1] == "--refresh-empty"
+        for fresh, ok in [(clean, True), (duplicate, False), (dict(clean, pid=6), False),
+                          (dict(clean, nodes=nodes[:-1]), False),
+                          (dict(clean, nodes=[nodes[0], dict(title, label="Other"), *nodes[2:]]), False)]:
+            issue()
+            with patch.object(controls, "frame", return_value=dict(ref="one")), patch.object(
+                controls, "stable", side_effect=[duplicate, fresh]
+            ), patch.object(controls.subprocess, "run", return_value=CompletedProcess(
+                [], 0, stdout=b'{"closed":true}')) as helper:
+                if ok:
+                    assert controls.foreground("target", ["WhatsApp", name])["search_closed"]
+                else:
+                    refuses(controls.foreground, "target", ["WhatsApp", name])
+                helper.assert_called_once()
+                assert not controls.search_ticket().exists()
+    print("PASS one-shot sidebar recovery, stale tickets and recipient revalidation")
+
+
+check_owned_recovery()

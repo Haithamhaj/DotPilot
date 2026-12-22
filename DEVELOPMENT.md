@@ -30,3 +30,11 @@ Both confirmed input in all five runs each. Neither proved a matching search res
 Keep the updated search and the unique-selection check. Do not infer the recipient from a search result or merge nodes by geometry. On recurrence, test closing only an assistant-owned search and revalidating the same panel, title, selection and composer before any write. Never clear a user query. Stop on unresolved ambiguity. The recovery is a candidate, not an implemented automation.
 
 Use existing batch and flow for supported observations. Neither currently implements the full messaging sequence. Search history adjusts polling by app version. It cannot verify a recipient. Compare full task times only with the same starting state, tool path and successful endpoint.
+
+### Follow-up · Self selection recovery
+
+One unprompted-route test reached an ambiguous target at 114.1 seconds. Dot used the picker and visual navigation. No global search, draft or send occurred. The sidebar was closed and two selected elements shared the same label, parent and bounds. A manually opened and closed empty search restored unique selection in that live state.
+
+Target now tries one recovery. A fresh search opened by the tool can be closed after live checks of the window, focus and exact search stamp. Otherwise, only the specific mirrored pair with an empty composer can trigger a blank search cycle from a closed sidebar. A matching pair triggers a refresh only. A fresh, unique selection and all normal target checks must still pass. No automatic submission or replay.
+
+A wrong stamp was refused on the live app. A matching test search closed. A synthetic initial duplicate followed by real sidebar refresh and live recipient verification passed. The final change has not been tested in a second full messaging run.

@@ -13,7 +13,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import actions
 import archive
-from dotpilot.controls import foreground
+from dotpilot.controls import foreground, remember_search, search_ticket
 from dotpilot.desktop import (
     apps,
     basic,
@@ -101,6 +101,8 @@ def main(op, *args):
 
     if op == "globalsearch":
         require(len(args) == 2 and args[0] == "WhatsApp", "Use globalsearch WhatsApp QUERY")
+        search_ticket().unlink(missing_ok=True)
+        window = frame("WhatsApp")["ref"]
         base = root / "execution-memory"
         env = {k: v for k, v in os.environ.items() if not k.startswith("DP_SEARCH_")}
         env.update(search_focus_hint(base))
@@ -118,6 +120,7 @@ def main(op, *args):
             err = SearchFailure(state["error"])
             err.stage = "after_input" if state.get("posted") else "before_input"
             raise err
+        remember_search(state, window)
         state["learned"] = record_search_focus(base, state, started)
         return state
     if op == "assist":
@@ -252,6 +255,8 @@ if __name__ == "__main__":
         ok=ok,
     )
     item["elapsed_ms"] = round((time.monotonic() - started) * 1000)
+    if ok and op == "target":
+        item["search_closed"] = result.get("search_closed", False)
     if not ok and op in ("chatrow", "target"):
         item["reason"] = chat_failure(result)
     if ok and op == "list" and len(sys.argv) == 4 and len(result) == 1:
