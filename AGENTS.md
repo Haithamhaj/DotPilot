@@ -4,6 +4,8 @@ DotPilot extends OpenAI Dot on a Mac it can already access. Keep planning, conve
 
 For runtime decisions, read [SKILL.md](SKILL.md). Use [REFERENCE.md](REFERENCE.md) for command details.
 
+Before changing an existing route, read [Development memory](DEVELOPMENT.md). Record verified findings and decisions there after a comparison.
+
 ## Installation
 
 Use [SETUP.md](SETUP.md) as the installation and update guide. Confirm the intended Mac and runtime host if unclear. Preserve existing installations. Update or roll back only on request.

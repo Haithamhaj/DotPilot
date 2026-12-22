@@ -1,0 +1,32 @@
+# Development memory
+
+Read this before changing an existing route. Check the last working sequence, reproduce the failure, then compare one change at a time. Keep entries short. Record the version, starting state, evidence, timing boundary and decision. Omit names, queries, screenshots, message text and private identifiers.
+
+## 2026-12-22 · WhatsApp for Mac 26.46.72 · macOS 26.6.2
+
+### What worked
+
+- The live self-chat run completed in 78.9 seconds from request to reply on ChatGPT build 45005. The saved verifier matches ef76164. A row action failed. The assistant inspected the UI, pressed a control, verified the target, drafted, checked the draft and sent once. This run did not use globalsearch. A later pre-update run also failed self verification.
+- On build 46709, default local execution hit sandbox denials for WindowServer and the system permission service. The host accepted individual Auto-review requests for a probe, a background read and four WhatsApp operations. This does not establish a permanent grant or prove that the update caused the change.
+- The post-update run took 57.5 seconds to reach a refused target check. Open, globalsearch, list and target took 5.17 seconds locally. No selection command occurred between list and target. This was an incomplete task. Do not infer an end-to-end slowdown or attribute the remaining time to review alone.
+
+### Reproduction and comparison
+
+- With the original search still open, both drivers exposed two selected matches for the same self label, a GenericElement and a StaticText sharing parent and bounds. Both verifiers rejected every snapshot. After closing that test search, both accepted a single selected StaticText on all four fresh snapshots. Matching geometry alone cannot prove identity.
+- Compared the saved sidebar binary against 5383edc on the same Mac and host, with the self conversation already open. Started each run from empty, closed search. Used five paired queries across four variants in alternating order. Local sidebar times in milliseconds follow.
+
+| Pair | Earlier | Updated |
+| --- | ---: | ---: |
+| 1 | 6561 | 3315 |
+| 2 | 6590 | 3232 |
+| 3 | 6645 | 3483 |
+| 4 | 6593 | 3403 |
+| 5 | 6741 | 3457 |
+
+Both confirmed input in all five runs each. Neither proved a matching search result. Median time fell from 6593 to 3403 ms. Both verifiers accepted the already open self chat during and after all ten fresh searches. The original ambiguity did not recur. No drafting or sending in this comparison. This measures local search, not a Dot turn or recipient navigation.
+
+### Decision
+
+Keep the updated search and the unique-selection check. Do not infer the recipient from a search result or merge nodes by geometry. On recurrence, test closing only an assistant-owned search and revalidating the same panel, title, selection and composer before any write. Never clear a user query. Stop on unresolved ambiguity. The recovery is a candidate, not an implemented automation.
+
+Use existing batch and flow for supported observations. Neither currently implements the full messaging sequence. Search history adjusts polling by app version. It cannot verify a recipient. Compare full task times only with the same starting state, tool path and successful endpoint.
