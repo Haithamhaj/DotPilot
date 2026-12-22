@@ -15,7 +15,11 @@ Use DotPilot when a local step fills a gap, improves verification or avoids inte
 
 ## Connect to the intended Mac
 
-Run commands directly on the connected Mac. Stay in the current assistant session. Do not delegate or substitute a cloud computer. Only use Remote Desktop Commander if direct access is unavailable before execution and the user permits that route. Use the same Mac, executable and checks. Disclose the fallback.
+Run commands directly on the connected Mac in the current assistant session. Do not delegate or substitute a cloud computer.
+
+If a local sandbox blocks Accessibility before any action, use the host's official Auto-review when available for the exact authorized command. Start with a read-only probe if the cause is unclear. When this restriction is already known, request review before the affected command. Approval applies only to that command. Respect denials and never replay an uncertain action.
+
+If the direct tool is unavailable before execution, prefer authorized Computer Use. Keep Remote Desktop Commander as a last resort only when permitted by the user. Respect tool restrictions, verify the same Mac and target, and disclose any fallback.
 
 Read SETUP.md for installation, permissions, updates and recovery. Run a probe from the actual control host. For a probe-only request, run only the probe. If at_login_window is true, wait for the user to unlock the Mac before foreground work. Never grant permissions. Update or roll back only on explicit request.
 
