@@ -566,3 +566,78 @@ def check_composer_focus(panel, heading):
 
 
 check_composer_focus(area, title)
+
+
+def check_prepare():
+    from unittest.mock import patch
+    from dotpilot import controls as c, messaging as m
+
+    window = dict(ref="original")
+    editor = dict(field, id=4, content="", focused=True)
+    panel, header = dict(area, id=1), dict(title, id=2)
+    empty = dict(pid=7, bundle_id="net.whatsapp.WhatsApp", nodes=[panel, header, editor])
+    body = "Hello\n\nتوقيع"
+    filled = dict(empty, nodes=[panel, header, dict(editor, content=body)])
+    wrong = dict(empty, nodes=[panel, dict(header, label="Other"), editor])
+    changed = dict(empty, nodes=[panel, header, dict(editor, content="changed")])
+    for start, current, last, ref, writes, success in [
+        (empty, empty, filled, "original", 1, True),
+        (filled, empty, filled, "original", 0, False),
+        (empty, wrong, filled, "original", 0, False),
+        (empty, empty, filled, "other", 0, False),
+        (empty, empty, changed, "original", 1, False),
+    ]:
+        with patch.object(c, "frame", side_effect=[window, window, dict(ref=ref), window]), \
+             patch.object(c, "stable", return_value=start), patch.object(m, "frame", return_value=window), \
+             patch.object(m, "stable", side_effect=[empty, empty, current, filled, filled, last]), \
+             patch.object(m, "ax", return_value=dict(status=0)), patch.object(m.time, "sleep"), \
+             patch.object(m, "native", return_value={}) as write, \
+             patch.object(sys, "stdin", io.TextIOWrapper(io.BytesIO(body.encode()))):
+            args = ("prepare", "WhatsApp", "Example")
+            if success:
+                result = pilot["main"](*args)
+                assert result["verified"] and result["token"] and not result["submitted"]
+            else:
+                refuses(pilot["main"], *args)
+            assert write.call_count == writes
+            if writes:
+                write.assert_called_once_with("WhatsApp", window, "type", data=body.encode())
+    print("PASS prepare exact text, occupied draft, changed recipient, window and final text")
+
+
+def check_paths():
+    import sqlite3
+    from dotpilot.routing import route, HISTORY
+    from dotpilot.memory import assist
+
+    with tempfile.TemporaryDirectory() as tmp:
+        base = Path(tmp)
+        args = (base, "WhatsApp", "send", "native", "web")
+        assert route(*args)["n"] == 0
+        assert route(*args, "--busy")["use"] is None
+        assert route(*args, "--last", "native", "verified", 1200, 3)["use"] == "native"
+        assert route(*args, "--last", "web", "verified", 1200, 2)["use"] == "web"
+        assert route(base, "Mail", "read", "web", "--last", "web", "verified", "-", 3) == dict(use="web", wins=1, n=1, calls=3)
+        assert route(*args[:4])["use"] == "native"
+        assert route(*args, "--last", "web", "failed", 100, 1)["use"] == "native"
+        assert route(*args, "--last", "native", "failed", 10, 1)["use"] is None
+        assert route(*args, "background", "--busy")["use"] == "background"
+        assert route(base, "WhatsApp", "read", "web")["n"] == 0
+        refuses(route, *args, "--last", "unknown", "verified", 1, 2)
+        for _ in range(9):
+            result = route(*args, "--last", "native", "verified", 10, 1)
+        assert result["wins"] == result["n"] == 8
+        with sqlite3.connect(base / "steps.sqlite3") as db:
+            plan = db.execute("EXPLAIN QUERY PLAN " + HISTORY, ("WhatsApp", "send", "web", 0))
+            assert "path_lookup" in str(plan.fetchall())
+            assert db.execute("select count(*) from path_samples where route='native'").fetchone()[0] == 8
+            db.execute("update path_samples set updated=0")
+        assert route(*args)["n"] == 0
+        route(*args, "--last", "web", "verified", 10, 1)
+        assist({}, base, "forget", "WhatsApp")
+        assert route(*args)["n"] == 0
+    print("PASS indexed routes, scope, ties, busy, failures, retention, expiry and forget")
+
+
+check_prepare()
+check_paths()

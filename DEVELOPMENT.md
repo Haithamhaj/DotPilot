@@ -62,3 +62,9 @@ The staged driver clicked once in the live self-chat and the draft path reverifi
 Dot received one natural request per route, native first. On the Mac it rejected a mismatched title, navigated, recovered selection with search_closed=true, drafted, checked the draft and invoked send once at 118.7 seconds. Dot reported Sent after the 125.4-second list check. Twelve local operations totaled 14.49 seconds. Draft success alone cannot establish whether the fallback click ran.
 
 On Chrome, Dot reported one WhatsApp Web message marked Read and three browser calls totaling 15.8 seconds. The reply was observed by 58 seconds. One sequential pair with different starting states does not establish general speed or cost. Prefer an existing authorized web session when suitable, and respect explicit native requests.
+
+### Local follow-up on dd002d7 · 2026-12-22
+
+- Prefer prepare for an open, empty native chat. It combines target, draft and checkdraft in one invocation. The synthetic suite passed 17 groups on the isolated install and personal copy, including a changed recipient, window, occupied composer and edited text. No new live send or end-to-end speed measurement.
+- Use route only for competing paths. The previous pair supplies one verified observation per path on the personal Mac. Compare calls only because timing boundaries differ. External outcomes need explicit feedback. The public install starts empty.
+- With 50,000 unrelated synthetic rows, SQLite used path_lookup. Median lookup was 0.392 ms over 300 reads and median local CLI time was 180.5 ms over 15 launches. The sample reply took 48 bytes including newline. This excludes remote invocation and model time. SQLite also selected focus_recent for the native focus hint.

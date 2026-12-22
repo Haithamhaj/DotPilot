@@ -69,6 +69,14 @@ Adjacent checks for the same app share two observations. Each app and label pair
 
 Radio buttons and checkboxes can return `selected`. Mixed or unreadable states omit the field.
 
+## Path hints
+
+`scripts/mac route APP TASK PATH...` ranks only the paths you supply. Use the canonical app name and one task from read, search, navigate, draft, send, archive, extract or watch. Paths are connector, background, local, web, native and visual. Include local only for quiet operations. Check capability, authorization and account first. With `--busy` only connector, background and local qualify.
+
+The result gives use, wins and sample count n. Successful samples add median elapsed ms and tool calls. Zero samples means a default. The latest failure removes a path until a fresh observation or expiry. Quiet paths come first, then success rate adjusted for small samples, time and calls. Keep checking the live target.
+
+To include one completed run in a lookup, append `--last web verified 9200 3` once. Replace the example with a measured path, verified or failed outcome, request-to-verification milliseconds and total tool calls for the same app and task. Use a dash for missing or incomparable timing. Tied paths then compete on calls. Skip uncertain outcomes, estimates and duplicate reports. Never pass names of people or content. External tools do not report automatically. SQLite keeps up to eight samples per path and ignores samples older than 30 days. Use `assist forget APP` to clear the app's history.
+
 ## Local execution memory
 
 A successful batch tab or find and a single exact filtered list result can teach navigation preferences without saving labels. An OCR match teaches a text lookup. An already active app with a known tab route can skip the launch step. The batch still checks live window identity and selection. Receipt fields learned and memory_used distinguish recording a result from using a prior success.
@@ -99,7 +107,7 @@ Use navigate APP REF X Y for one clearly identified benign navigation click. REF
 - frame is not proof of a focused picker. Navigation independently binds the focused AX window to one visible same-process CG window with matching bounds and ID. An untitled picker requires a unique New chat header near its top. Never reuse coordinates when this check fails.
 - Legacy chatsearch and search still require a writable AXTextField. Do not use them for the tokenized global bar.
 - Raw press, click and search report execution only. verified=false or changed=true never establishes navigation. Do not repeat clicks blindly.
-- For an authorized contact in the focused New chat picker, get the unique exact Button token with list. Use chatrow "WhatsApp" TOKEN "EXACT CONTACT" for a Button inside a single-contact Group. Only for a contact row, never an action. It checks the focused window and the hit-tested row itself, then requires the picker gone and active chat verified. If it fails, inspect visually without reusing stale coordinates. After success obtain a fresh target before any draft. Opening a chat may mark messages read.
+- For an authorized contact in the focused New chat picker, get the unique exact Button token with list. Use chatrow "WhatsApp" TOKEN "EXACT CONTACT" for a Button inside a single-contact Group. Only for a contact row, never an action. It checks the focused window and the hit-tested row itself, then requires the picker gone and active chat verified. If it fails, inspect visually without reusing stale coordinates. After success use prepare or obtain a fresh target before drafting. Opening a chat may mark messages read.
 - input_verified confirms exact query readback only. verified requires an independently recognized result (currently No results). Inspect other results separately only as authorized. Picker search stays separate. Do not infer recipient or send authority from search.
 - Global search exercised on WhatsApp Mac with synthetic text only. Picker fixtures are separate.
 
@@ -115,11 +123,12 @@ Use navigate APP REF X Y for one clearly identified benign navigation click. REF
 
 ## Native messaging
 
-Use ordinary navigation in WhatsApp and Messages, including New Chat. Use draft, checkdraft and send for messages. General input does not verify recipients or prevent duplicate sends. Never use it to submit a message or bypass an uncertain result. Browser sessions have separate controls. Local draft and send require a supported application and a unique composer bound to the recipient. Messages requires a matching conversation group and header. If the app does not expose this evidence, stop. The bundled test inbox is a separate fixture.
+Use ordinary navigation in WhatsApp and Messages, including New Chat. Use prepare or the individual draft and checkdraft commands. Use send for submission. General input does not verify recipients or prevent duplicate sends. Never use it to submit a message or bypass an uncertain result. Browser sessions have separate controls. Local draft and send require a supported application and a unique composer bound to the recipient. Messages requires a matching conversation group and header. If the app does not expose this evidence, stop. The bundled test inbox is a separate fixture.
 
 An explicit send request for a clear recipient and message is sufficient. Pass the authorization flag only for that request. Ask only for an unresolved decision. A failed check calls for inspection, never a generic click.
 
-- For WhatsApp use target "WhatsApp" "EXACT TITLE" before draft. This checks the open recipient and returns composer (the field token), empty and focused without typing. For the user's own My notes (You) use that full literal title, including parentheses. An active self-chat also requires the selected sidebar entry and self conversation panel. For existing drafts, read may show only a partial label. Inspect safely and use the exact authorized text comparison inside send. Stop on uncertainty. Never overwrite an existing draft.
+- Prefer prepare APP RECIPIENT for an open WhatsApp or Messages chat. Pass the exact UTF-8 text on stdin. It runs target, draft and checkdraft, returning a refreshed token. It never submits. On failure inspect the current draft before acting. Never replay automatically.
+- For separate steps in WhatsApp use target "WhatsApp" "EXACT TITLE" before draft. This checks the open recipient and returns composer (the field token), empty and focused without typing. For the user's own My notes (You) use that full literal title, including parentheses. An active self-chat also requires the selected sidebar entry and self conversation panel. For existing drafts, read may show only a partial label. Inspect safely and use the exact authorized text comparison inside send. Stop on uncertainty. Never overwrite an existing draft.
 - draft APP TOKEN RECIPIENT takes exact stdin text. Requires the intended active conversation and empty composer. Use exact visible recipient string. It returns a refreshed TOKEN. Verify the draft and recipient.
 - send APP TOKEN RECIPIENT --user-authorized takes the exact same stdin text and sends Return only if the bound recipient and draft match. Only use for explicit user authorization for this recipient and content, when Return is known to send. A draft request, a test of tools, or "stop before sending" does not authorize this. Confirm if the recipient or message is ambiguous. Do not send sensitive content unless clearly authorized for that recipient. Never use generic shortcuts, clicks or fallback tools to bypass a failed send check. Check the conversation for a new outgoing message. A receipt or empty field is not delivery evidence. Do not retry uncertain sends; identical attempts are blocked for 180 seconds.
 

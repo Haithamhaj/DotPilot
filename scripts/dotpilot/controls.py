@@ -18,7 +18,7 @@ from dotpilot.desktop import (
     short,
     stable,
 )
-from dotpilot.messaging import edit_control, verify_target
+from dotpilot.messaging import checkdraft, edit_control, verify_target
 
 
 def search_ticket():
@@ -64,6 +64,21 @@ def close_owned_search(window, allow_refresh):
         return result.returncode == 0 and json.loads(result.stdout).get("closed") is True
     except (OSError, ValueError, TypeError, AttributeError, subprocess.TimeoutExpired):
         return False
+
+
+def prepare(app, recipient):
+    """Compose once in the active chat. Submission stays a separate operation."""
+    require(app in ("WhatsApp", "Messages", "DotPilotInbox"), "Unsupported app")
+    text = editable(True)
+    window = frame(app)
+    target = foreground("target", [app, recipient])
+    require(target["empty"], "Existing draft")
+    require(frame(app)["ref"] == window["ref"], "Window changed")
+    args = [app, target["composer"], recipient]
+    draft = edit_control("draft", app, window, args, draft_text=text)
+    result = checkdraft(app, draft["token"], recipient, expected=text)
+    require(frame(app)["ref"] == window["ref"], "Window changed. Inspect draft")
+    return dict(result, token=draft["token"], search_closed=target["search_closed"])
 
 
 def foreground(op, args):

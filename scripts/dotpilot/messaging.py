@@ -105,8 +105,9 @@ def bound(d, recipient, n):
     require(box == n, "Not the verified message composer")
 
 
-def checkdraft(app, token, recipient):
-    expected = editable(True)
+def checkdraft(app, token, recipient, *, expected=None):
+    if expected is None:
+        expected = editable(True)
     w = frame(app)
     for _ in range(2):
         d = stable(app)
@@ -157,7 +158,7 @@ def recover_composer(app, window, original, after, recipient):
     return fresh, focused
 
 
-def edit_control(op, app, w, args):
+def edit_control(op, app, w, args, *, draft_text=None):
     d = stable(app)
     n = widget(d, args[1])
     if op == "read":
@@ -263,7 +264,7 @@ def edit_control(op, app, w, args):
             "Search field",
         )
     require(not f.get("content"), "Existing text: not overwriting")
-    s = editable(op == "draft")
+    s = draft_text if op == "draft" and draft_text is not None else editable(op == "draft")
     if op == "draft":
         current = stable(app)
         fresh = widget(current, row(after, f)[0])

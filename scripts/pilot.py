@@ -13,7 +13,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import actions
 import archive
-from dotpilot.controls import foreground, remember_search, search_ticket
+from dotpilot.controls import foreground, prepare, remember_search, search_ticket
 from dotpilot.desktop import (
     apps,
     basic,
@@ -96,6 +96,11 @@ def main(op, *args):
     if op == "flow":
         require(not args, "Pass plan on stdin")
         return flow(services())
+    if op == "route":
+        from dotpilot.routing import route
+        return route(root / "execution-memory", *args)
+    if op == "prepare":
+        return prepare(*args)
     if op == "checkdraft":
         return checkdraft(*args)
 
@@ -155,6 +160,8 @@ RECEIPT_COMMANDS = frozenset(
         "chatrow",
         "chatsearch",
         "checkdraft",
+        "route",
+        "prepare",
         "click",
         "datehint",
         "dismiss",
@@ -289,7 +296,7 @@ if __name__ == "__main__":
         )
         if not ok:
             item["reason"] = result["reason"]
-    if op == "checkdraft":
+    if op in ("checkdraft", "prepare"):
         item["evidence"] = "draft_only" if ok else "unverified"
     if op == "globalsearch":
         item["evidence"] = search_level(ok, result)
@@ -301,5 +308,8 @@ if __name__ == "__main__":
         item["evidence"] = result.get("reason", "system")
     with (root / "dotpilot-runs.jsonl").open("a") as f:
         f.write(json.dumps(item) + "\n")
-    print(json.dumps(dict(**item, result=result), ensure_ascii=False))
+    if op == "route" and ok:
+        print(json.dumps(result, separators=(",", ":")))
+    else:
+        print(json.dumps(dict(**item, result=result), ensure_ascii=False))
     sys.exit(0 if ok else 1)

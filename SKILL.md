@@ -23,6 +23,12 @@ If the direct tool is unavailable before execution, prefer authorized Computer U
 
 Read SETUP.md for installation, permissions, updates and recovery. Run a probe from the actual control host. For a probe-only request, run only the probe. If at_login_window is true, wait for the user to unlock the Mac before foreground work. Never grant permissions. Update or roll back only on explicit request.
 
+## Pick a path once
+
+Skip lookup for an explicit choice, a clear fit or one eligible path. For WhatsApp, prefer an existing verified web session when suitable. If paths compete, run `scripts/mac route WhatsApp send web native` with the actual app, task and eligible paths. Add `--busy` to exclude foreground and browser input. Reuse the hint within this task while conditions hold. A null choice means reassess. Never change paths to retry an uncertain send.
+
+For an open native chat, use `prepare APP RECIPIENT` with exact stdin to check the target, draft and verify in one call. Keep send separate. See **Native messaging** for the send checks.
+
 ## Keep the user working
 
 For foreground tab navigation and a known label, combine open, tab and find in one batch. Use the returned role, pressable and enabled fields when available. A supported press action alone does not prove availability. Avoid another list or read if the result already answers the request.
@@ -49,4 +55,4 @@ Set `M="$HOME/.codex/skills/dotpilot/scripts/mac"` on the intended Mac. Quote ar
 | `"$M" background APP LABEL` | Check presence. Read enabled only when returned. |
 | `"$M" assist stats APP` | Review lookup history when a task repeatedly stalls. |
 
-Read the adjacent REFERENCE.md before other operations. Reuse the guide within a session until the version changes. For a short task, give one concise result in the user's language. State partial results and blockers. Include requested timings and receipts. In a voice conversation, report the outcome naturally. Do not claim continuous monitoring.
+Read only the relevant section of the adjacent REFERENCE.md before other operations. Find headings with `grep -n "^## " REFERENCE.md`. Reuse the guide within a session until the version changes. For a short task, give one concise result in the user's language. State partial results and blockers. Include requested timings and receipts. In a voice conversation, report the outcome naturally. Do not claim continuous monitoring.

@@ -13,6 +13,8 @@ def prepare_learning(db):
     create table if not exists routes(app text,kind text,route text,updated integer,primary key(app,kind));
     create table if not exists trials(app text,kind text,route text,hit integer,ms integer,updated integer);
     create index if not exists trials_by_app on trials(app,kind,route);
+    create index if not exists focus_recent on trials(app,updated)
+        where hit=1 and kind glob 'focus/*';
     create table if not exists patterns(app text,steps text,ok integer,ms integer,updated integer);
     """
     )
@@ -236,6 +238,8 @@ def assist(api, base, op, *args):
             ]
         if op == "forget":
             (app,) = args
+            if db.execute("select 1 from sqlite_master where name='path_samples'").fetchone():
+                db.execute("delete from path_samples where app=?", (app,))
             for table in ("tasks", "routes", "trials", "patterns"):
                 db.execute("delete from " + table + " where app=?", (app,))
             db.commit()
@@ -387,8 +391,8 @@ def search_focus_hint(base):
         db = sqlite3.connect(path.as_uri() + "?mode=ro", uri=True, timeout=0.1)
         try:
             row = db.execute(
-                "select kind, route, ms from trials where app='WhatsApp' and kind like 'focus/%' "
-                "and hit=1 and updated>=? order by rowid desc limit 1",
+                "select kind, route, ms from trials where app='WhatsApp' and kind glob 'focus/*' "
+                "and hit=1 and updated>=? order by updated desc,rowid desc limit 1",
                 (int(time.time()) - 86400,),
             ).fetchone()
             if row and row[1] in ("app", "dual") and isinstance(row[2], int):
