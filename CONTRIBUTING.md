@@ -1,8 +1,8 @@
 # Working on DotPilot
 
-DotPilot helps proactive personal assistants complete everyday tasks on a Mac. Conversation, planning and tool selection belong to that assistant. Keep contributions focused on local Mac operations and the evidence they return.
+DotPilot helps OpenAI Dot complete everyday tasks on a Mac. Conversation, planning and tool selection belong to that assistant. Keep contributions focused on local Mac operations and the evidence they return.
 
-Start with a real task. Check what the assistant can already do. Identify a missing capability or a measurable improvement in accuracy, elapsed time, cost or user effort. Prefer combining existing commands before adding a new one.
+Start with a real task. Check what Dot can already do. Identify a missing capability or a measurable improvement in accuracy, elapsed time, cost or user effort. Prefer combining existing commands before adding a new one.
 
 Describe the expected result and what you observed. Separate local execution time from the full time to answer. Report cost savings only when measured. Remove names, private text, file paths and tokens from reports.
 

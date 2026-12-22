@@ -1,14 +1,14 @@
 # DotPilot
 
-**DotPilot gives your proactive personal assistant extra tools for everyday tasks on your Mac.**
+**DotPilot gives OpenAI Dot extra tools for everyday tasks on your Mac.**
 
-Keep working in the same conversation. Your assistant uses its existing connections first. When a task needs your Mac, DotPilot can help it write a WhatsApp draft, find an invoice in a local PDF or check whether a button is enabled.
+Keep working in the same conversation. Dot uses its existing connections first. When a task needs your Mac, DotPilot can help it write a WhatsApp draft, find an invoice in a local PDF or check whether a button is enabled.
 
-Your assistant decides when to act and checks the outcome. DotPilot runs only when called. It does not schedule tasks or monitor your screen in the background.
+Dot decides when to act and checks the outcome. DotPilot runs only when called. It does not schedule tasks or monitor your screen in the background.
 
 **Mac preview 0.3.3** · [Download](https://github.com/Haithamhaj/DotPilot/releases/tag/v0.3.3) · [Install](SETUP.md) · [Update](SETUP.md#updates-and-recovery)
 
-[Assistant compatibility](#assistant-compatibility) · [Ask a question or share an idea](https://github.com/Haithamhaj/DotPilot/discussions) · [Report a bug](https://github.com/Haithamhaj/DotPilot/issues/new) · [Contribute](CONTRIBUTING.md) · [MIT license](LICENSE)
+[OpenAI Dot on Mac](#openai-dot-on-mac) · [Ask a question or share an idea](https://github.com/Haithamhaj/DotPilot/discussions) · [Report a bug](https://github.com/Haithamhaj/DotPilot/issues/new) · [Contribute](CONTRIBUTING.md) · [MIT license](LICENSE)
 
 ## Write and send messages in WhatsApp for Mac
 
@@ -32,7 +32,7 @@ DotPilot checks the active conversation and the empty message field before writi
 
 > I saved two supplier invoices in Downloads. Copy these two files into a collection called Purchases. Find invoice INV-247 and tell me which file contains it. Leave the originals alone.
 
-Your assistant picks the files you named. DotPilot copies them into a local collection, checks the copies and indexes supported content. The assistant can then show the matching filename and text for you to verify. If a scan skips a file, the assistant should tell you what is missing. You can search the same collection again later.
+Dot picks the files you named. DotPilot copies them into a local collection, checks the copies and indexes supported content. The assistant can then show the matching filename and text for you to verify. If a scan skips a file, the assistant should tell you what is missing. You can search the same collection again later.
 
 Search matches text and filenames without regard to case. Word, Excel and PowerPoint files are copied and searchable by filename only. A PDF scan covers up to 20 pages. A video scan samples up to eight frames. Audio transcription needs separate tools.
 
@@ -47,27 +47,23 @@ Search matches text and filenames without regard to case. Word, Excel and PowerP
 | Tell me what changes in this window over the next ten seconds. | One event summary or a timeout. | Keep the app in front. |
 | Open a tab and check whether Start is enabled. | One batch can select the tab and report the button state when the app exposes it. | The app comes to the front. |
 
-For a signed-in website, your assistant can use its connected browser. DotPilot’s public web reader uses a separate Chrome session.
+For a signed-in website, Dot can use its connected browser. DotPilot’s public web reader uses a separate Chrome session.
 
-## Assistant compatibility
+## OpenAI Dot on Mac
 
-Your proactive assistant needs access to the Mac where DotPilot is installed and a way to run local commands and read the results. Test access from the assistant itself.
+Dot needs access to the Mac where DotPilot is installed. It must be able to run local commands and read the results. Check access from your Dot conversation after setup.
 
-| Proactive assistant | Status | Evidence |
-| --- | --- | --- |
-| ChatGPT dot | Tested on Mac | A dot using a personalized installation with DotPilot 0.3.3 opened Timers in Clock and verified that Start was enabled without starting a timer. |
-| Clue | Untested | Local command access and result handling still need verification. |
-| Muse | Untested | Local command access and result handling still need verification. |
+**Tested with Dot.** In a live test using a personalized installation of DotPilot 0.3.3, Dot opened the Timers tab in Clock and confirmed that Start was enabled without starting a timer.
 
-[Share a task you tried with your assistant](https://github.com/Haithamhaj/DotPilot/discussions). Include what worked and where it stopped. Leave out private messages and account details.
+[Share a task you tried with Dot](https://github.com/Haithamhaj/DotPilot/discussions). Leave out private messages and account details.
 
 ## Get started
 
-You need an **Apple silicon Mac**, Apple Command Line Tools, Python 3.11 or later with SQLite, and an assistant that can run local commands. A ChatGPT dot needs access to this Mac. You can also run commands in Terminal. The core works without an API key, DeskDive or a separate model.
+You need an **Apple silicon Mac**, Apple Command Line Tools and Python 3.11 or later with SQLite. The core works without an API key, DeskDive or a separate model.
 
-Give your assistant this request.
+Give Dot this request.
 
-> Install DotPilot from https://github.com/Haithamhaj/DotPilot on this Mac. Follow AGENTS.md. Preserve any existing installation. Check the core and browser separately. Show me how to verify permissions from the assistant that will run it.
+> Install DotPilot from https://github.com/Haithamhaj/DotPilot on this Mac. Follow AGENTS.md. Preserve any existing installation. Check the core and browser separately. Show me how to verify permissions from Dot.
 
 For manual installation, open Terminal in the extracted folder and run `bash Start.command`. The default setup includes the public web reader when Chrome is available and downloads its Python dependencies. [Setup](SETUP.md) also covers offline installation, [Accessibility](SETUP.md#accessibility), screen capture and removal.
 
@@ -79,9 +75,9 @@ After installation, try this read-only request.
 
 Each operation returns a receipt. Check the result and the evidence for each step. A receipt identifies a run. It cannot prove that a message arrived or that a search covered every file.
 
-**A real send is possible.** Start with drafts. Use `send` for native messaging. It checks authorization, the recipient, the focused draft and recent duplicates. A general click on a Send button bypasses the recipient and duplicate checks. Your explicit request to send the specified text to a clear recipient is sufficient. Your assistant should ask if the recipient or content is unclear. DotPilot cannot enforce how a separate browser, connector or shell handles your accounts.
+**A real send is possible.** Start with drafts. Use `send` for native messaging. It checks authorization, the recipient, the focused draft and recent duplicates. A general click on a Send button bypasses the recipient and duplicate checks. Your explicit request to send the specified text to a clear recipient is sufficient. Dot should ask if the recipient or content is unclear. DotPilot cannot enforce how a separate browser, connector or shell handles your accounts.
 
-Your assistant may receive visible text, files or images through its tools. DotPilot stores receipts, local search preferences and archives under `~/Library/Application Support/DotPilot`. Keep this folder private. No always-on monitor runs.
+Dot may receive visible text, files or images through its tools. DotPilot stores receipts, local search preferences and archives under `~/Library/Application Support/DotPilot`. Keep this folder private. No always-on monitor runs.
 
 ## Project
 

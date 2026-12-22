@@ -1,6 +1,6 @@
 # DotPilot for agents
 
-DotPilot extends the proactive personal assistant that already has access to the user’s Mac. Keep planning, conversation and outcome checks in that assistant. Use its existing tools first. Call DotPilot for a missing capability or a local step that can reduce interruptions or repeated calls. Return one answer to the user.
+DotPilot extends OpenAI Dot on a Mac it can already access. Keep planning, conversation and outcome checks in Dot. Use its existing tools first. Call DotPilot for a missing capability or a local step that can reduce interruptions or repeated calls. Return one answer to the user.
 
 For runtime decisions, read [SKILL.md](SKILL.md). Use [REFERENCE.md](REFERENCE.md) for command details.
 

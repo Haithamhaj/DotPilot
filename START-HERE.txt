@@ -1,14 +1,14 @@
-DotPilot adds Mac tools to your proactive personal assistant.
+DotPilot adds Mac tools to OpenAI Dot.
 Keep using the same conversation after setup.
 
 Read README.md for examples and requirements.
 
-Installing with an assistant
+Installing with Dot
 Give it the request under Get started in README.md.
 
 Installing from this folder
 Open Terminal here and run bash Start.command
-Follow SETUP.md to verify access from your assistant.
+Follow SETUP.md to verify access from Dot.
 
 Already installed
 See Updates and recovery in SETUP.md.
