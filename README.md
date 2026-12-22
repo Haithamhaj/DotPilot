@@ -54,7 +54,7 @@ DotPilot runs local commands on a Mac. Your assistant needs a way to run the lau
 | Assistant | Result | Scope |
 | --- | --- | --- |
 | Codex CLI 0.160.0 | Passed all four checks | Used GPT-6.1 Terra with workspace write access. |
-| Claude Code 2.1.296 | Unverified | Sign-in stopped the test before the first DotPilot command. |
+| Claude Code 2.1.355 | Passed all four checks | Used Claude Opus 5.6 with the local Bash launcher. The Arabic and English preview matched the source exactly. |
 | Gemini CLI 0.27.3 | Unverified | The individual Code Assist login rejected this client before the first command. |
 | ChatGPT dot | Separate live test | Opened the Timers tab in Clock and checked the Start button with the personalized Mac installation. |
 | ChatGPT Work via Desktop Commander | Passed all four checks | Ran the launcher directly as a baseline. |
