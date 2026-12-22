@@ -2,17 +2,29 @@
 
 **DotPilot adds local Mac tools to the AI assistant you already use.**
 
-Keep working in the same conversation. Your assistant understands the request, chooses the tools and checks the outcome. It calls DotPilot for specific steps on your Mac and gets back evidence of what worked or where the task stopped. There is no second agent to run or separate chat to open.
+Ask your assistant to write a multiline message in WhatsApp for Mac, find an invoice inside a local PDF or check whether a button is enabled in another window. Your assistant plans the task and calls DotPilot for the Mac steps it needs.
 
 **Mac preview 0.3.3** · [Download](https://github.com/Haithamhaj/DotPilot/releases/tag/v0.3.3) · [Install](SETUP.md) · [Update](SETUP.md#updates-and-recovery)
 
 [Ask a question or share an idea](https://github.com/Haithamhaj/DotPilot/discussions) · [Report a bug](https://github.com/Haithamhaj/DotPilot/issues/new) · [Contribute](CONTRIBUTING.md) · [MIT license](LICENSE)
 
-## When does DotPilot help?
+## Write and send messages in WhatsApp for Mac
 
-If you ask for a supplier invoice by email, your assistant can use its connected mailbox. If you also want to compare that invoice with files on your Mac, it can use DotPilot to search just the collection you selected. Your assistant compares the results and gives you one answer.
+> In WhatsApp on my Mac, open my chat with myself. Write “The invoice is ready.” Leave a blank line, then sign it “Alex”. Leave it as a draft.
 
-The goal is to finish more of the task with fewer interruptions and fewer trips between your assistant and your Mac. A single local call can check several controls while you keep working. Time and cost savings depend on the task and the assistant.
+The draft should look like this in the chat editor.
+
+```text
+The invoice is ready.
+
+Alex
+```
+
+DotPilot checks the active conversation and the empty message field before writing. It inserts the whole draft without pressing Return between lines, then reads it back to check the text, blank line and signature. Arabic and English can share the same message.
+
+**You can also ask for a real send in one request.** Specify the recipient and message. The native `send` command checks the recipient, focused editor, complete draft and recent duplicates. If the app cannot confirm the recipient, the command stops. Keep WhatsApp in front during this task.
+
+**What worked in testing** — A live Mac test sent a signed two-line message to a self-chat and verified that it appeared as outgoing. A separate run showed that the chat title can be visible before DotPilot can confirm the selected conversation. An outgoing message alone does not prove delivery.
 
 ## Find an invoice while you keep working
 
@@ -22,7 +34,7 @@ Your assistant picks the files you named. DotPilot copies them into a local coll
 
 Search matches text and filenames without regard to case. Word, Excel and PowerPoint files are copied and searchable by filename only. A PDF scan covers up to 20 pages. A video scan samples up to eight frames. Audio transcription needs separate tools.
 
-## What you can ask
+## More tasks to try
 
 | Request | What you get | Can you keep working? |
 | --- | --- | --- |
@@ -31,7 +43,7 @@ Search matches text and filenames without regard to case. Word, Excel and PowerP
 | Check whether a known checkbox is on in an open background window. | Its state when the app exposes a readable value. | Yes. The check stops if it cannot verify the target. |
 | Show me where to click in the current window. | A temporary visual guide. | Keep that window visible. |
 | Tell me what changes in this window over the next ten seconds. | One event summary or a timeout. | Keep the app in front. |
-| Prepare a multiline WhatsApp draft for my review. | A checked draft when the conversation and empty editor can be verified. | This needs the app in front. |
+| Open a tab and check whether Start is enabled. | One batch can select the tab and report the button state when the app exposes it. | The app comes to the front. |
 
 For a signed-in website, your assistant can use its connected browser. DotPilot’s public web reader uses a separate Chrome session.
 
