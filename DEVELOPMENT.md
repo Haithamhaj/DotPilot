@@ -44,3 +44,9 @@ A wrong stamp was refused on the live app. A matching test search closed. A synt
 One natural request, no coaching. Dot opened the app and verified the self target with search_closed=true at 50.1 seconds. Draft failed. A second target check succeeded without a refresh. Explicit focus failed at 79.5 seconds. Dot reported an empty composer and no message. No send operation appeared. Five local calls totaled 5.652 seconds. The final reply was observed by 91 seconds.
 
 Keep the recipient check. Investigate editor focus after sidebar recovery. The current focus check requires the original traversal index, role and focused flag in a new snapshot. The error does not distinguish which condition failed. Compare these observations without recording content before changing behavior.
+
+### Existing focus routes after sidebar recovery
+
+The successful ef76164 draft used the same AX focus check as 44ed30b. Receipts establish a press before target, but do not identify its exact control. Re-pressing the selected self row failed to restore focus. AX reported success while the verified empty TextArea kept its index and role and stayed unfocused on two reads.
+
+The existing native click focused the editor in two live checks, including one immediately after an empty search refresh. Each check used a temporary AX hit test against the verified self composer before clicking, then rechecked the recipient, empty editor and focus. No writing or sending. No automatic fallback installed. If integrating, bind the hit to the exact current composer, use at most one click, then revalidate before any typing.
