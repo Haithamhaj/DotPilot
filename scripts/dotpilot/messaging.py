@@ -10,6 +10,7 @@ from dotpilot.desktop import (
     clean,
     editable,
     frame,
+    invoke,
     native,
     norm,
     require,
@@ -123,6 +124,39 @@ def checkdraft(app, token, recipient):
     return dict(verified=True, scope="draft_only", submitted=False)
 
 
+def recover_composer(app, window, original, after, recipient):
+    """One click only when AX accepted focus but left the WhatsApp group focused."""
+    def verified(snapshot):
+        require(snapshot["pid"] == window["pid"], "Focus changed")
+        editor = verify_target(snapshot, recipient)
+        require(
+            editor["role"] == "TextArea" and editor.get("rect")
+            and not editor.get("search") and editor.get("content") == ""
+            and all(editor[k] == original[k] for k in ("id", "parent", "rect", "role")),
+            "Composer changed",
+        )
+        return editor
+
+    require(app == "WhatsApp" and original.get("content") == "", "Existing draft")
+    editor = verified(after)
+    current = frame(app)
+    require(current["ref"] == window["ref"] and current.get("focus") == "AXGroup"
+            and not editor.get("focused"), "Focus changed")
+    titles = [n["label"] for n in after["nodes"] if n["role"] == "Button"
+              and n["parent"] == editor["parent"] and norm(n["label"]) == norm(recipient)]
+    require(len(titles) == 1, "Active chat title does not match")
+    spec = dict(pid=after["pid"], window=window["id"], title=titles[0],
+                **{k: editor[k] for k in ("id", "parent", "rect")})
+    result = invoke("focus-composer", window["id"], data=json.dumps(spec).encode())
+    require(result.get("clicked") is True, "Composer click unconfirmed")
+    time.sleep(0.16)
+    fresh = stable(app)
+    focused = verified(fresh)
+    require(focused.get("focused") and frame(app)["ref"] == window["ref"],
+            "Could not verify field")
+    return fresh, focused
+
+
 def edit_control(op, app, w, args):
     d = stable(app)
     n = widget(d, args[1])
@@ -217,6 +251,8 @@ def edit_control(op, app, w, args):
         ),
         None,
     )
+    if f is None and op == "draft" and app == "WhatsApp":
+        after, f = recover_composer(app, w, n, after, args[2])
     require(f, "Could not verify field")
     if op == "focus":
         return row(after, f)

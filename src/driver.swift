@@ -462,6 +462,45 @@ func walk(_ e: AXUIElement, _ depth: Int, _ parent: Int) {
   for child in kids.prefix(55) { walk(child, depth + 1, par) }
 }
 walk(win as! AXUIElement, 0, -1)
+// Resolve a draft editor in this snapshot. Never accept caller-supplied click coordinates.
+if a.count == 3 && a[1] == "focus-composer" {
+  struct Editor: Decodable {
+    let pid, id, parent, window: Int
+    let rect: [Int]
+    let title: String
+  }
+  guard app.bundleIdentifier == "net.whatsapp.WhatsApp",
+    let expected = try? JSONDecoder().decode(Editor.self, from: FileHandle.standardInput.readDataToEndOfFile()),
+    expected.pid == Int(p), expected.window == Int(a[2]), refs.indices.contains(expected.id)
+  else { fail("Composer context changed") }
+  let editor = refs[expected.id]
+  let siblings = nodes.filter { ($0["parent"] as? Int) == expected.parent }
+  guard nodes[expected.id]["parent"] as? Int == expected.parent,
+    siblings.filter({ $0["role"] as? String == "Button" && $0["label"] as? String == expected.title }).count == 1,
+    let rect = box(editor), nums(rect) == expected.rect, !rect.isEmpty
+  else { fail("Composer identity changed") }
+  let center = CGPoint(x: rect.midX, y: rect.midY)
+  func checkEditor() {
+    active(expected.window)
+    guard let current = attr(ae, "AXFocusedWindow"), CFEqual(current, win),
+      let owner = attr(editor, "AXWindow"), CFEqual(owner, current),
+      let focus = focused(), text(focus, "AXRole") == "AXGroup", !secure(focus),
+      text(editor, "AXRole") == "AXTextArea", !secure(editor),
+      !text(editor, "AXSubrole").contains("Search"), box(editor) == rect,
+      (attr(editor, "AXValue") as? String == "" || attr(editor, "AXNumberOfCharacters") as? Int == 0)
+    else { fail("Composer changed before click") }
+    var target: AXUIElement?
+    guard AXUIElementCopyElementAtPosition(AXUIElementCreateSystemWide(),
+      Float(center.x), Float(center.y), &target) == .success,
+      let target, CFEqual(target, editor) else { fail("Composer obscured") }
+  }
+  checkEditor()
+  tryMove(center)
+  checkEditor()
+  mouse(.leftMouseDown, center)
+  mouse(.leftMouseUp, center)
+  emit(["clicked": true])
+}
 if a.count == 3 && a[1] == "dismiss" {
   guard app.isActive, Int32(a[2]) == p else { emit(["error": "changed"]) }
   let w = win as! AXUIElement

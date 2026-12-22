@@ -520,3 +520,49 @@ def check_owned_recovery():
 
 
 check_owned_recovery()
+
+
+def check_composer_focus(panel, heading):
+    area = dict(panel, id=1)
+    title = dict(heading, id=2)
+    from unittest.mock import patch
+    m = messaging
+    window = dict(pid=7, id=3, ref="same", focus="AXGroup")
+    editor = dict(field, id=4, content="", focused=False)
+    state = dict(pid=7, bundle_id="net.whatsapp.WhatsApp", nodes=[area, title, editor])
+    focused = dict(editor, focused=True)
+    good = dict(state, nodes=[area, title, focused])
+    other = dict(state, nodes=[area, dict(title, label="Other"), editor])
+    occupied = dict(state, nodes=[area, title, dict(editor, content="prior")])
+    changed = dict(state, nodes=[area, title, dict(editor, id=5)])
+    args = ["WhatsApp", "token", "Example"]
+    for before, after, win, calls in [
+        (other, good, window, 0), (occupied, good, window, 0), (changed, good, window, 0),
+        (state, good, dict(window, focus="AXTextField"), 0),
+        (state, good, dict(window, ref="other"), 0), (state, other, window, 1),
+        (state, occupied, window, 1), (state, state, window, 1),
+    ]:
+        with patch.object(m, "frame", return_value=win), patch.object(
+            m, "invoke", return_value=dict(clicked=True)
+        ) as click, patch.object(m, "stable", return_value=after), patch.object(m.time, "sleep"):
+            refuses(m.recover_composer, "WhatsApp", window, editor, before, "Example")
+            assert click.call_count == calls
+
+    for already in (False, True):
+        reads = [state] + ([] if already else [state]) + [good, good,
+                 dict(good, nodes=[area, title, dict(focused, content="test")])]
+        with patch.object(m, "frame", return_value=window), patch.object(
+            m, "stable", side_effect=reads
+        ), patch.object(m, "ax", return_value=dict(status=0)), patch.object(
+            m, "widget", side_effect=[editor, focused]
+        ), patch.object(m, "invoke", return_value=dict(clicked=True)) as click, patch.object(
+            m, "native", return_value={}
+        ) as write, patch.object(m, "editable", return_value="test"), patch.object(m.time, "sleep"):
+            result = m.edit_control("draft", "WhatsApp", window, args)
+            assert result["verified"] and not result["submitted"]
+            assert click.call_count == int(not already)
+            write.assert_called_once_with("WhatsApp", window, "type", data=b"test")
+    print("PASS draft focus fallback, recipient and window changes, occupied editor, no replay")
+
+
+check_composer_focus(area, title)
