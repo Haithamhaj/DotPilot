@@ -6,7 +6,7 @@ Ask your assistant to write a multiline message in WhatsApp for Mac, find an inv
 
 **Mac preview 0.3.3** · [Download](https://github.com/Haithamhaj/DotPilot/releases/tag/v0.3.3) · [Install](SETUP.md) · [Update](SETUP.md#updates-and-recovery)
 
-[Ask a question or share an idea](https://github.com/Haithamhaj/DotPilot/discussions) · [Report a bug](https://github.com/Haithamhaj/DotPilot/issues/new) · [Contribute](CONTRIBUTING.md) · [MIT license](LICENSE)
+[Assistant compatibility](#assistant-compatibility) · [Ask a question or share an idea](https://github.com/Haithamhaj/DotPilot/discussions) · [Report a bug](https://github.com/Haithamhaj/DotPilot/issues/new) · [Contribute](CONTRIBUTING.md) · [MIT license](LICENSE)
 
 ## Write and send messages in WhatsApp for Mac
 
@@ -46,6 +46,22 @@ Search matches text and filenames without regard to case. Word, Excel and PowerP
 | Open a tab and check whether Start is enabled. | One batch can select the tab and report the button state when the app exposes it. | The app comes to the front. |
 
 For a signed-in website, your assistant can use its connected browser. DotPilot’s public web reader uses a separate Chrome session.
+
+## Assistant compatibility
+
+DotPilot runs local commands on a Mac. Your assistant needs a way to run the launcher and read its JSON output. The table reports what each setup actually did.
+
+| Assistant | Result | Scope |
+| --- | --- | --- |
+| Codex CLI 0.160.0 | Passed all four checks | Used GPT-6.1 Terra with workspace write access. |
+| Claude Code 2.1.296 | Unverified | Sign-in stopped the test before the first DotPilot command. |
+| Gemini CLI 0.27.3 | Unverified | The individual Code Assist login rejected this client before the first command. |
+| ChatGPT dot | Separate live test | Opened the Timers tab in Clock and checked the Start button with the personalized Mac installation. |
+| ChatGPT Work via Desktop Commander | Passed all four checks | Ran the launcher directly as a baseline. |
+
+**Test scope.** On 22 December 2026, we gave the three CLIs the same prompt, command syntax and separate copies of two synthetic text files on Apple silicon running macOS 26.6.2. The four checks used DotPilot 0.3.3 to read Clock and Calculator versions, index both files, find one invoice and retrieve its exact Arabic and English preview. Gemini CLI ran with Node 24.11.1.
+
+These checks cover local commands and file handling. WhatsApp, screen capture and desktop control require separate tests for each assistant. [Share results from your setup](https://github.com/Haithamhaj/DotPilot/discussions).
 
 ## Get started
 
