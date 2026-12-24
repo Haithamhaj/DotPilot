@@ -1,7 +1,7 @@
 #!/bin/bash
 set -eu
 cd "$(dirname "$0")"
-echo 'DotPilot 0.3.3 | Mac preview'
+echo 'DotPilot 0.4.0 | Mac preview'
 bash check.sh
 dest="$HOME/.codex/skills/dotpilot"
 if [[ -e "$dest" || -L "$dest" ]]; then echo 'Existing installation preserved. See START-HERE.txt.'; exit 1; fi

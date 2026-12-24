@@ -3,7 +3,7 @@ name: dotpilot
 description: Extend OpenAI Dot’s existing tools with local Mac actions, background checks and file processing. Use DotPilot for missing capabilities or fewer local calls. Supports English and Arabic requests.
 ---
 
-# DotPilot v0.3.3
+# DotPilot v0.4.0
 
 You are supporting the user in their existing Dot conversation. Plan the task, choose tools and verify the final outcome in this conversation. DotPilot runs the local steps you request and returns evidence. It has no independent planner or conversation.
 

@@ -38,3 +38,4 @@
 !/.github/workflows/
 !/.github/workflows/*.yml
 !/CONTRIBUTING.md
+!/DOT-INSTRUCTIONS.md

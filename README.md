@@ -6,9 +6,15 @@ Keep working in the same conversation. Dot compares eligible tools using verifie
 
 Dot decides when to act and checks the outcome. DotPilot runs only when called. It does not schedule tasks or monitor your screen in the background.
 
-**Mac preview 0.3.3** · [Download](https://github.com/Haithamhaj/DotPilot/releases/tag/v0.3.3) · [Install](SETUP.md) · [Update](SETUP.md#updates-and-recovery)
+**Mac preview 0.4.0** · [Download](https://github.com/Haithamhaj/DotPilot/releases/tag/v0.4.0) · [Install](SETUP.md) · [Update](SETUP.md#updates-and-recovery)
 
 [OpenAI Dot on Mac](#openai-dot-on-mac) · [Ask a question or share an idea](https://github.com/Haithamhaj/DotPilot/discussions) · [Report a bug](https://github.com/Haithamhaj/DotPilot/issues/new) · [Contribute](CONTRIBUTING.md) · [MIT license](LICENSE)
+
+## Let Dot compare tools
+
+[Copy these instructions into Dot](DOT-INSTRUCTIONS.md) after setup or an update. Dot can compare measured times and success counts for the same task, remember a working alternative and choose among available tools. Your instructions stay in your account. The package includes no personal history.
+
+Already installed? Ask Dot to [check for updates and install the new preview](SETUP.md#updates-and-recovery). Updating the Mac tools leaves your Dot instructions unchanged.
 
 ## Write and send messages in WhatsApp for Mac
 

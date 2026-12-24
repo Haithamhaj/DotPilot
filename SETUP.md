@@ -116,6 +116,10 @@ Missing tools or model affect transcription only. Verify separately on an approv
 
 Report core installed or preserved, offline result, runtime host, Accessibility, screen capture, webview and transcription. Use **verified**, **blocked**, **not tested** or **skipped** for each. Include the next user action for any blocker. Never share unredacted logs. To revoke access later, turn off the same entries in Privacy & Security if they are no longer needed by that host.
 
+## Optional Dot instructions
+
+[Copy the suggested instructions](DOT-INSTRUCTIONS.md) into your Dot to enable feedback about other tools. Keep your existing preferences. A Mac install or update cannot change these account settings.
+
 ## Updates and recovery
 
 Run only on the intended Mac while DotPilot and the lab are idle. Use a fresh checkout of the official repository for older installs. No sudo or background agent. If the user has edited the installed code, explain that edits remain in the backup and are not merged.

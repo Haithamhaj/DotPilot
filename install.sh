@@ -16,7 +16,7 @@ stage=$(mktemp -d "$parent/.dotpilot.XXXXXXXX")
 trap 'rm -rf "$stage"' EXIT
 mkdir "$stage/scripts"
 cp -R notices "$stage/"
-cp SKILL.md REFERENCE.md SETUP.md "$stage/"
+cp SKILL.md REFERENCE.md SETUP.md DOT-INSTRUCTIONS.md "$stage/"
 cp scripts/{pilot.py,update.py,archive.py,actions.py,mac,browser.py,lab.py,lab,check-search} "$stage/scripts/"
 printf '%s\n' "$python" > "$stage/scripts/python-path"
 chmod 700 "$stage/scripts/mac" "$stage/scripts/lab" "$stage/scripts/check-search"
