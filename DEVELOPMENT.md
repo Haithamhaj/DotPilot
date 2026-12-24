@@ -74,3 +74,7 @@ On Chrome, Dot reported one WhatsApp Web message marked Read and three browser c
 - Keep local step patterns separate from task outcomes. A repeated prepare can teach a draft hint only. A failed sequence suppresses the hint until two fresh successes. A pending external observation needs the assistant to pass the same event ID once on the next ordinary call. No background monitoring.
 - Both copies passed 18 offline groups. With temporary homes, six synthetic reports attached to real Clock version reads produced three distinct samples. A repeated version lookup generated an info hint. Malformed feedback left the read intact. No messaging or personal history used.
 - Six paired local Clock reads per copy had median times without and with feedback of 279.9 and 247.7 ms on the separate copy and 231.5 and 238.1 ms on the personal copy. The variation exceeds any clear effect. No full agent task or token measurement.
+
+### Paired alternatives · 2026-12-24 · after af31260
+
+A failed connector and verified alternative now share a quoted payload and one deduplication ID. Keep unknown metrics null. Both copies passed 19 offline groups. The personal CLI with a temporary home selected native for a synthetic scheduling fallback. The initial connector became eligible again after a later verified success in the fixture. No live meeting was created or added to history. An independent live agent run remains unmeasured.

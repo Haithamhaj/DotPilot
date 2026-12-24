@@ -71,7 +71,7 @@ Radio buttons and checkboxes can return `selected`. Mixed or unreadable states o
 
 ## Path hints
 
-`scripts/mac route APP TASK PATH...` ranks only the paths you supply. Use the canonical app name and one task from read, search, navigate, draft, send, archive, extract or watch. Paths are connector, background, local, web, native and visual. Include local only for quiet operations. Check capability, authorization and account first. With `--busy` only connector, background and local qualify.
+`scripts/mac route APP TASK PATH...` ranks only the paths you supply. Use the canonical app name and one task from read, search, navigate, draft, send, archive, extract, watch, schedule, create or update. Paths are connector, background, local, web, native and visual. Include local only for quiet operations. Check capability, authorization and account first. With `--busy` only connector, background and local qualify.
 
 The result gives use, wins and sample count n. Successful samples add median elapsed ms and tool calls. Zero samples means a default. The latest failure removes a path until a fresh observation or expiry. Quiet paths come first, then success rate adjusted for small samples, time and calls. Keep checking the live target.
 
@@ -81,7 +81,7 @@ Attach one previous outcome to a normal command. Example with synthetic values
 scripts/mac --learn a6ec00218bd2:WhatsApp:send:web:verified:-:3 info Clock
 ```
 
-Use the same random hex ID for the same run. Keep the latest pending outcome in this session only. Quote the entire payload if the app name contains spaces. Supply the canonical app name, never a recipient. Report request-to-verification milliseconds or a dash, and the measured total call count. Skip unknown results, cancellation, uncertain submission and incomplete tasks. External tools cannot report directly. Do not combine this with --last. Never repeat a command to repair missing telemetry.
+Use the same random hex ID for the same run. Keep the latest pending outcome in this session only. Quote the entire payload if the app name contains spaces. Supply the canonical app name, never a recipient. Report request-to-verification milliseconds or a dash, and the measured total call count or a dash. For a confirmed fallback, quote the entire argument, e.g. `--learn 'bc401ba2a541:Demo:schedule:connector>native:verified:-:-'`. Both paths share one event ID. Use the successful path’s metrics only. Record only verified success if the first outcome is unclear and no action could be duplicated. Skip unknown results, cancellation, uncertain submission and incomplete tasks. External tools cannot report directly. Do not combine this with --last. Never repeat a command to repair missing telemetry.
 
 Feedback expires after 30 days. The indexed history keeps eight observations per path. Local step patterns are separate. After two matching successes since the latest failure, a hint may include a short sequence of operations. Check the current state before using it. Use assist forget APP to clear both histories and duplicate IDs.
 

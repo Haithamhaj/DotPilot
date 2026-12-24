@@ -7,7 +7,8 @@ from contextlib import closing
 from statistics import median
 
 PATHS = ("connector", "background", "local", "web", "native", "visual")
-TASKS = {"read", "search", "navigate", "draft", "send", "archive", "extract", "watch"}
+TASKS = {"read", "search", "navigate", "draft", "send", "archive", "extract", "watch",
+         "schedule", "create", "update"}
 QUIET = {"connector", "background", "local"}
 HISTORY = """
     SELECT ok, ms, calls FROM path_samples
@@ -44,10 +45,16 @@ def learn(base, payload):
 
 
 def record(db, app, task, route, outcome, ms, calls, *, event=None):
+    first, sep, last = route.partition(">")
+    if sep:
+        if first not in PATHS or first == last or outcome != "verified" or not event:
+            raise ValueError("Expected a failed path and a distinct verified alternative")
+        route = last
     if route not in PATHS or outcome not in ("verified", "failed"):
         raise ValueError("Expected ROUTE verified|failed MS CALLS")
-    ms, calls = None if ms == "-" else int(ms), int(calls)
-    if not ((ms is None or 0 < ms <= 86400000) and 0 < calls <= 10000):
+    ms = None if ms == "-" else int(ms)
+    calls = None if calls == "-" else int(calls)
+    if not ((ms is None or 0 < ms <= 86400000) and (calls is None or 0 < calls <= 10000)):
         raise ValueError("Invalid timing or call count")
     now = int(time.time())
     with db:
@@ -62,11 +69,16 @@ def record(db, app, task, route, outcome, ms, calls, *, event=None):
             if not inserted.rowcount:
                 return True
         db.execute("DELETE FROM path_samples WHERE updated<?", (now - 30 * 86400,))
-        db.execute("INSERT INTO path_samples VALUES(?,?,?,?,?,?,?)",
-                   (app, task, route, int(outcome == "verified"), ms, calls, now))
-        db.execute("""DELETE FROM path_samples WHERE rowid IN (
-            SELECT rowid FROM path_samples WHERE app=? AND task=? AND route=?
-            ORDER BY updated DESC, rowid DESC LIMIT -1 OFFSET 8)""", (app, task, route))
+        # Both observations share a transaction and one idempotency key.
+        samples = [(route, int(outcome == "verified"), ms, calls)]
+        if sep:
+            samples.append((first, 0, None, None))
+        for method, hit, elapsed, count in samples:
+            db.execute("INSERT INTO path_samples VALUES(?,?,?,?,?,?,?)",
+                       (app, task, method, hit, elapsed, count, now))
+            db.execute("""DELETE FROM path_samples WHERE rowid IN (
+                SELECT rowid FROM path_samples WHERE app=? AND task=? AND route=?
+                ORDER BY updated DESC, rowid DESC LIMIT -1 OFFSET 8)""", (app, task, method))
     return True
 
 
@@ -126,7 +138,9 @@ def rank(db, app, task, options):
             times = [x for x, _ in hits if x is not None]
             if times:
                 info["ms"] = int(median(times))
-            info["calls"] = median(y for _, y in hits)
+            counts = [y for _, y in hits if y is not None]
+            if counts:
+                info["calls"] = median(counts)
         # Smooth sparse results. A single success is a hint, never a guarantee.
         reliability = (len(hits) + 1) / (len(rows) + 2)
         choices.append(((route not in QUIET, -reliability), info))
@@ -135,8 +149,9 @@ def rank(db, app, task, options):
     best = min(key for key, _ in choices)
     peers = [info for key, info in choices if key == best]
     timed = all("ms" in info for info in peers)
+    counted = all("calls" in info for info in peers)
     best_hint = min(peers, key=lambda info: (
-        info["ms"] if timed else 0, info.get("calls", 0), PATHS.index(info["use"])
+        info["ms"] if timed else 0, info["calls"] if counted else 0, PATHS.index(info["use"])
     ))
     if db:
         steps = recipe(db, app, task, best_hint["use"], cutoff)

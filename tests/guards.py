@@ -686,3 +686,29 @@ def check_pending_learning():
 
 
 check_pending_learning()
+
+
+def check_alternative():
+    import sqlite3
+    from dotpilot.routing import route, learn
+    with tempfile.TemporaryDirectory() as tmp:
+        base = Path(tmp)
+        args = (base, "Demo", "schedule", "connector", "native")
+        sample = "ab0123456789:Demo:schedule:connector>native:verified:-:-"
+        assert route(*args)["use"] == "connector"
+        assert learn(base, sample) and learn(base, sample)
+        assert route(*args) == dict(use="native", wins=1, n=1)
+        assert route(*args, "--busy")["use"] is None
+        assert route(base, "Demo", "read", "connector")["n"] == 0
+        for bad in ("connector>connector", "connector>unknown", "web>native>local"):
+            assert not learn(base, sample.replace("connector>native", bad))
+        assert not learn(base, sample.replace("verified", "failed"))
+        with sqlite3.connect(base / "steps.sqlite3") as db:
+            assert db.execute("select route,ok,ms,calls from path_samples order by route").fetchall() == [
+                ("connector", 0, None, None), ("native", 1, None, None)]
+        assert learn(base, "ab0123456790:Demo:schedule:connector:verified:200:1")
+        assert route(*args)["use"] == "connector"
+    print("PASS paired fallback, isolation, dedup, missing metrics, busy and recovery")
+
+
+check_alternative()
