@@ -71,9 +71,11 @@ Radio buttons and checkboxes can return `selected`. Mixed or unreadable states o
 
 ## Path hints
 
-`scripts/mac route APP TASK PATH...` ranks only the paths you supply. Use the canonical app name and one task from read, search, navigate, draft, send, archive, extract, watch, schedule, create or update. Paths are connector, background, local, web, native and visual. Include local only for quiet operations. Check capability, authorization and account first. With `--busy` only connector, background and local qualify.
+`scripts/mac route APP TASK PATH...` ranks only the paths you supply. Use the canonical app name and one task from read, search, navigate, draft, send, archive, extract, watch, schedule, create or update. Paths are connector, background, local, web, native, computer and visual. Include local only for quiet operations. Check capability, authorization and account first. With `--busy` only connector, background and local qualify.
 
-The result gives use, wins and sample count n. Successful samples add median elapsed ms and tool calls. Zero samples means a default. The latest failure removes a path until a fresh observation or expiry. Quiet paths come first, then success rate adjusted for small samples, time and calls. Keep checking the live target.
+For multiple paths the reply includes wins, n attempts, timed count, median successful ms and median known calls where available. Compare the same scope from starting work to verifying the outcome, excluding user wait. Never mix local command duration with end-to-end time. Use computer for native Computer Use, web for browser automation, native for local app actions and visual for local image-based actions.
+
+A recent failure excludes a path from the hint until recovery or expiry. With two or more timed candidates the lowest median wins. Unknown time stays unknown. Ties and insufficient evidence leave the decision to Dot. A sole remaining path is not a speed comparison. No path has default priority. Recheck the live target.
 
 Attach one previous outcome to a normal command. Example with synthetic values
 

@@ -613,10 +613,10 @@ def check_paths():
     with tempfile.TemporaryDirectory() as tmp:
         base = Path(tmp)
         args = (base, "WhatsApp", "send", "native", "web")
-        assert route(*args)["n"] == 0
+        assert route(*args)["why"] == "insufficient_time"
         assert route(*args, "--busy")["use"] is None
-        assert route(*args, "--last", "native", "verified", 1200, 3)["use"] == "native"
-        assert route(*args, "--last", "web", "verified", 1200, 2)["use"] == "web"
+        assert route(*args, "--last", "native", "verified", 1200, 3)["use"] is None
+        assert route(*args, "--last", "web", "verified", 1200, 2)["why"] == "tie"
         assert route(base, "Mail", "read", "web", "--last", "web", "verified", "-", 3) == dict(use="web", wins=1, n=1, calls=3)
         assert route(*args[:4])["use"] == "native"
         assert route(*args, "--last", "web", "failed", 100, 1)["use"] == "native"
@@ -626,16 +626,16 @@ def check_paths():
         refuses(route, *args, "--last", "unknown", "verified", 1, 2)
         for _ in range(9):
             result = route(*args, "--last", "native", "verified", 10, 1)
-        assert result["wins"] == result["n"] == 8
+        assert result["paths"]["native"]["wins"] == result["paths"]["native"]["n"] == 8
         with sqlite3.connect(base / "steps.sqlite3") as db:
             plan = db.execute("EXPLAIN QUERY PLAN " + HISTORY, ("WhatsApp", "send", "web", 0))
             assert "path_lookup" in str(plan.fetchall())
             assert db.execute("select count(*) from path_samples where route='native'").fetchone()[0] == 8
             db.execute("update path_samples set updated=0")
-        assert route(*args)["n"] == 0
+        assert route(*args)["why"] == "insufficient_time"
         route(*args, "--last", "web", "verified", 10, 1)
         assist({}, base, "forget", "WhatsApp")
-        assert route(*args)["n"] == 0
+        assert route(*args)["why"] == "insufficient_time"
     print("PASS indexed routes, scope, ties, busy, failures, retention, expiry and forget")
 
 
@@ -695,9 +695,9 @@ def check_alternative():
         base = Path(tmp)
         args = (base, "Demo", "schedule", "connector", "native")
         sample = "ab0123456789:Demo:schedule:connector>native:verified:-:-"
-        assert route(*args)["use"] == "connector"
+        assert route(*args)["use"] is None
         assert learn(base, sample) and learn(base, sample)
-        assert route(*args) == dict(use="native", wins=1, n=1)
+        assert route(*args)["use"] == "native"
         assert route(*args, "--busy")["use"] is None
         assert route(base, "Demo", "read", "connector")["n"] == 0
         for bad in ("connector>connector", "connector>unknown", "web>native>local"):
@@ -707,8 +707,33 @@ def check_alternative():
             assert db.execute("select route,ok,ms,calls from path_samples order by route").fetchall() == [
                 ("connector", 0, None, None), ("native", 1, None, None)]
         assert learn(base, "ab0123456790:Demo:schedule:connector:verified:200:1")
-        assert route(*args)["use"] == "connector"
+        assert route(*args)["use"] is None
     print("PASS paired fallback, isolation, dedup, missing metrics, busy and recovery")
 
 
 check_alternative()
+
+def check_measured_speed():
+    from dotpilot.routing import route
+    with tempfile.TemporaryDirectory() as tmp:
+        base = Path(tmp)
+        for task, fast, slow in (("read", "computer", "connector"),
+                                 ("search", "connector", "computer"),
+                                 ("send", "native", "web"), ("draft", "web", "native")):
+            def observe(path, ms, calls):
+                return route(base, "Demo", task, fast, slow, "--last",
+                             path, "verified", ms, calls)
+            for _ in range(5):
+                observe(slow, 900, 1)
+            assert observe(fast, "-", 2)["use"] is None
+            for ms in (100, 5000, 120):
+                hint = observe(fast, ms, 4)
+            assert hint["use"] == fast and hint["paths"][fast]["ms"] == 120
+            assert hint["paths"][fast]["timed"] == 3
+            assert route(base, "Demo", task, slow, fast) == hint
+            assert route(base, "Demo", task, fast, slow, "local")["use"] == fast
+        assert route(base, "Demo", "read", "connector", "computer", "--busy")["use"] == "connector"
+    print("PASS measured speed in both directions, unknowns, outliers, scope and order")
+
+
+check_measured_speed()

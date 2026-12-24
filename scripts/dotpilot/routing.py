@@ -6,7 +6,7 @@ import time
 from contextlib import closing
 from statistics import median
 
-PATHS = ("connector", "background", "local", "web", "native", "visual")
+PATHS = ("connector", "background", "local", "web", "native", "visual", "computer")
 TASKS = {"read", "search", "navigate", "draft", "send", "archive", "extract", "watch",
          "schedule", "create", "update"}
 QUIET = {"connector", "background", "local"}
@@ -133,26 +133,38 @@ def rank(db, app, task, options):
         hits = [(ms, calls) for ok, ms, calls in rows if ok]
         info = dict(use=route, wins=len(hits), n=len(rows))
         if rows and not rows[0][0]:
-            continue
+            info["last_failed"] = True
         if hits:
             times = [x for x, _ in hits if x is not None]
             if times:
-                info["ms"] = int(median(times))
+                info["ms"] = median(times)
+                info["timed"] = len(times)
             counts = [y for _, y in hits if y is not None]
             if counts:
                 info["calls"] = median(counts)
-        # Smooth sparse results. A single success is a hint, never a guarantee.
-        reliability = (len(hits) + 1) / (len(rows) + 2)
-        choices.append(((route not in QUIET, -reliability), info))
-    if not choices:
+        choices.append(info)
+
+    eligible = [c for c in choices if not c.get("last_failed")]
+    if not eligible:
         return dict(use=None, why="recheck")
-    best = min(key for key, _ in choices)
-    peers = [info for key, info in choices if key == best]
-    timed = all("ms" in info for info in peers)
-    counted = all("calls" in info for info in peers)
-    best_hint = min(peers, key=lambda info: (
-        info["ms"] if timed else 0, info["calls"] if counted else 0, PATHS.index(info["use"])
-    ))
+    if len(choices) == 1:
+        best_hint = choices[0]
+    else:
+        # Equal measurements stay tied. A missing measurement is never a zero.
+        evidence = {c["use"]: {k: v for k, v in c.items() if k != "use"}
+                    for c in sorted(choices, key=lambda x: x["use"])}
+        measured = [c for c in eligible if "ms" in c]
+        if len(eligible) == 1:
+            winner, why = eligible[0], "only_remaining"
+        elif len(measured) < 2:
+            return dict(use=None, why="insufficient_time", paths=evidence)
+        else:
+            fastest = min(c["ms"] for c in measured)
+            leaders = [c for c in measured if c["ms"] == fastest]
+            if len(leaders) != 1:
+                return dict(use=None, why="tie", paths=evidence)
+            winner, why = leaders[0], "fastest_measured"
+        best_hint = dict(use=winner["use"], why=why, paths=evidence)
     if db:
         steps = recipe(db, app, task, best_hint["use"], cutoff)
         if steps:

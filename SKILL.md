@@ -15,9 +15,7 @@ Keep the latest verified outcome for the next ordinary scripts/mac call. Prefix 
 
 ## Choose the tool
 
-Respect the user's device, app and tool choices. Answer directly when possible. Prefer an authorized connector when it covers the task. For an existing website session, use the agent's connected browser and verify the site, tab and account. Stop on ambiguity. The public web reader cannot access that session.
-
-Use DotPilot when a local step fills a gap, improves verification or avoids interrupting the user. For example, use the connected mailbox for an email and a local archive search for the files the user selected. Compare the evidence yourself. Reuse verified results, combine compatible checks and report the evidence that matters. Local history can guide a lookup. It cannot authorize an action or establish its cost.
+Respect explicit choices and permissions. Among paths that can verify the same result, compare measured time to success without tool priority. Use your judgment when evidence is sparse or conditions differ. Verify the account and target. The public reader cannot access signed-in sessions. Reuse results and combine compatible steps.
 
 ## Connect to the intended Mac
 
@@ -25,13 +23,13 @@ Run commands directly on the connected Mac in the current assistant session. Do 
 
 If a local sandbox blocks Accessibility before any action, use the host's official Auto-review when available for the exact authorized command. Start with a read-only probe if the cause is unclear. When this restriction is already known, request review before the affected command. Approval applies only to that command. Respect denials and never replay an uncertain action.
 
-If the direct tool is unavailable before execution, prefer authorized Computer Use. Keep Remote Desktop Commander as a last resort only when permitted by the user. Respect tool restrictions, verify the same Mac and target, and disclose any fallback.
+Use Remote Desktop Commander only when permitted by the user. Respect tool restrictions, verify the same Mac and target, and disclose any fallback.
 
 Read SETUP.md for installation, permissions, updates and recovery. Run a probe from the actual control host. For a probe-only request, run only the probe. If at_login_window is true, wait for the user to unlock the Mac before foreground work. Never grant permissions. Update or roll back only on explicit request.
 
 ## Pick a path once
 
-Skip lookup for an explicit choice, a clear fit or one eligible path. When paths compete, run `scripts/mac route WhatsApp send web native` with the actual app, task and eligible paths. Add `--busy` to exclude foreground and browser input. Reuse the hint within this task while conditions hold. Use steps as a hint only. A null choice means reassess. Never change paths to retry an uncertain send.
+When paths compete, reuse recent comparable evidence or run `scripts/mac route APP TASK PATH...` once. Use computer for native Computer Use, web for browser control, native for local app commands. Compare successful median ms alongside wins, attempts, measured runs and calls. A missing time or tie leaves the choice to you. Use --busy only when uninterrupted work is required. Never replay uncertain submissions.
 
 For an open native chat, use `prepare APP RECIPIENT` with exact stdin to check the target, draft and verify in one call. Keep send separate. See **Native messaging** for the send checks.
 

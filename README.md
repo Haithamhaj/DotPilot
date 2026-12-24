@@ -2,7 +2,7 @@
 
 **DotPilot gives OpenAI Dot extra tools for everyday tasks on your Mac.**
 
-Keep working in the same conversation. Dot uses its existing connections first. When a task needs your Mac, DotPilot can help it write a WhatsApp draft, find an invoice in a local PDF or check whether a button is enabled.
+Keep working in the same conversation. Dot compares eligible tools using verified results and measured completion times. When a task needs your Mac, DotPilot can help it write a WhatsApp draft, find an invoice in a local PDF or check whether a button is enabled.
 
 Dot decides when to act and checks the outcome. DotPilot runs only when called. It does not schedule tasks or monitor your screen in the background.
 

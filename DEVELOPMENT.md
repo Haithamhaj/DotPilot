@@ -78,3 +78,7 @@ On Chrome, Dot reported one WhatsApp Web message marked Read and three browser c
 ### Paired alternatives · 2026-12-24 · after af31260
 
 A failed connector and verified alternative now share a quoted payload and one deduplication ID. Keep unknown metrics null. Both copies passed 19 offline groups. The personal CLI with a temporary home selected native for a synthetic scheduling fallback. The initial connector became eligible again after a later verified success in the fixture. No live meeting was created or added to history. An independent live agent run remains unmeasured.
+
+### Timing-based path hints · 2026-12-24 · after 4ab33f7
+
+The old ranking put quiet paths first and broke ties by path order. Compare eligible paths by median verified elapsed time and return compact evidence to Dot. Keep explicit busy mode and recent failure handling. Both copies passed 20 groups. With an isolated personal home, reversing synthetic Computer Use and local times (200 vs 800 ms) reversed the recommendation. Real WhatsApp send history had call counts but no comparable timings. No winner or measured speedup. No live submission.
